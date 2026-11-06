@@ -148,9 +148,6 @@ export function Hero() {
                 <Scramble text="Download CV ↓" hover />
               </a>
             )}
-            <span className="label hidden text-ink-3 md:block">
-              <Scramble text="Move over the name. Click the field." delay={1.4} />
-            </span>
           </motion.div>
         </div>
       </div>

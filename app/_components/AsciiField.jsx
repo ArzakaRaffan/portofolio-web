@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-const RAMP = " .·:-=+*#%@";
+export const RAMP = " .·:-=+*#%@";
 const CELL_W = 10;
 const CELL_H = 16;
 

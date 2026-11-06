@@ -6,7 +6,6 @@ import { About } from "./_components/About";
 import { Work } from "./_components/Work";
 import { Highlights } from "./_components/Highlights";
 import { Experience } from "./_components/Experience";
-import { Ribbon } from "./_components/Ribbon";
 import { Contact } from "./_components/Contact";
 
 export default function Home() {
@@ -21,7 +20,6 @@ export default function Home() {
         <Work />
         <Highlights />
         <Experience />
-        <Ribbon />
       </main>
       <Contact />
     </>

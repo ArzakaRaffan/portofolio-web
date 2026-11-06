@@ -31,45 +31,54 @@ function BigValue({ value }) {
   );
 }
 
+/**
+ * Awards as quiet ink plaques: one big figure, a soft light that follows the cursor,
+ * a slight tilt. Champion is marked by a single accent dot, nothing louder.
+ */
 export function Highlights() {
   return (
     <section id="highlights" className="frame py-28 md:py-40">
       <SectionHead index="03" title="Highlights" note="Awards, IP, press" />
 
-      <div className="mt-12 grid grid-cols-1 border-l border-t border-line sm:grid-cols-2 lg:grid-cols-4 md:mt-20">
+      <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 md:mt-20">
         {highlights.map((h, i) => {
           const Tag = h.url ? "a" : "div";
           return (
             <motion.div
               key={h.label}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 32 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-              transition={{ duration: 0.9, ease: EASE, delay: i * 0.08 }}
-              className="border-b border-r border-line"
+              transition={{ duration: 1, ease: EASE, delay: i * 0.08 }}
             >
-              <Tilt className="h-full">
-              <Tag
-                {...(h.url ? { href: h.url, target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="group relative flex h-full min-h-[320px] flex-col justify-between overflow-hidden p-5 md:min-h-[380px] md:p-6"
-              >
-                <span className="absolute inset-0 origin-bottom scale-y-0 bg-ink transition-transform duration-700 ease-out group-hover:scale-y-100" aria-hidden="true" />
-                <span className="relative flex justify-between">
-                  <span className="label transition-colors duration-500 group-hover:text-paper/60">Fig. {String(i + 1).padStart(2, "0")}</span>
-                  <span className="label text-accent">{h.kind}</span>
-                </span>
-                <span className="relative text-[clamp(72px,8vw,128px)] font-medium leading-none tracking-[-0.06em] transition-colors duration-500 group-hover:text-paper">
-                  <BigValue value={h.big} />
-                </span>
-                {/* Fixed-height footer so titles line up across cards (2-line meta, "View document" row) */}
-                <span className="relative flex min-h-[4.75rem] flex-col gap-1.5">
-                  <span className="text-lg font-medium leading-tight tracking-[-0.01em] transition-colors duration-500 group-hover:text-paper">{h.label}</span>
-                  <span className="label transition-colors duration-500 group-hover:text-paper/60">{h.meta}</span>
-                  {h.url && (
-                    <span className="label mt-2 text-accent opacity-0 transition-opacity duration-500 group-hover:opacity-100">View document ↗</span>
-                  )}
-                </span>
-              </Tag>
+              <Tilt max={4} className="h-full">
+                <Tag
+                  {...(h.url ? { href: h.url, target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="group relative flex aspect-[4/5] flex-col overflow-hidden rounded-[2px] bg-ink p-6 text-paper shadow-[0_30px_60px_-40px_rgba(14,14,14,0.8)] md:p-7"
+                >
+                  {/* Light that follows the cursor (--mx/--my from Tilt) */}
+                  <span
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+                    style={{ background: "radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(242,241,236,0.09), transparent 60%)" }}
+                    aria-hidden="true"
+                  />
+                  <span className="relative flex items-center justify-between">
+                    <span className="label flex items-center gap-2 text-paper/60">
+                      {h.kind === "Champion" && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
+                      {h.kind}
+                    </span>
+                    {h.url && <span className="text-paper/40 transition-[transform,color] duration-500 group-hover:rotate-45 group-hover:text-paper" aria-hidden="true">↗</span>}
+                  </span>
+
+                  <span className="relative my-auto text-[clamp(64px,6.4vw,104px)] font-medium leading-none tracking-[-0.06em]">
+                    <BigValue value={h.big} />
+                  </span>
+
+                  <span className="relative border-t border-line-inv pt-4">
+                    <span className="block text-[17px] font-medium leading-tight tracking-[-0.01em]">{h.label}</span>
+                    <span className="mt-1.5 block text-[13px] leading-snug text-paper/45">{h.meta}</span>
+                  </span>
+                </Tag>
               </Tilt>
             </motion.div>
           );

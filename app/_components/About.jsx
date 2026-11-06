@@ -3,7 +3,8 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { EASE, Reveal, Scramble } from "./ui";
 import { AsciiPortrait } from "./AsciiPortrait";
-import { bio, profile, statement, toolkit } from "@/lib/data";
+import { bio, profile, statement } from "@/lib/data";
+import { Toolkit } from "./Toolkit";
 
 function Word({ children, progress, range }) {
   const opacity = useTransform(progress, range, [0.14, 1]);
@@ -57,22 +58,10 @@ export function About() {
               </Reveal>
             ))}
           </div>
-
-          <div>
-            <Scramble className="label" text="// Toolkit" />
-            <dl className="mt-4">
-              {toolkit.map(([k, v], i) => (
-                <Reveal key={k} delay={i * 0.06} y={8}>
-                  <div className="group grid grid-cols-[120px_1fr] gap-4 border-t border-line py-4 transition-colors duration-300 hover:bg-tile md:grid-cols-[180px_1fr]">
-                    <dt className="label pl-1 text-ink">{k}</dt>
-                    <dd className="text-[15px] text-ink-2 transition-transform duration-300 ease-out group-hover:translate-x-2">{v}</dd>
-                  </div>
-                </Reveal>
-              ))}
-            </dl>
-          </div>
         </div>
       </div>
+
+      <Toolkit />
     </section>
   );
 }

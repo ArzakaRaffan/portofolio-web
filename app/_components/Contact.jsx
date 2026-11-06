@@ -73,18 +73,18 @@ export function Contact() {
             <span className="label text-paper/50">Elsewhere</span>
             {profile.socials.map((s) => (
               <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer" className="w-fit text-[15px] text-paper/80 hover:text-accent">
-                <Scramble text={s.label} hover />
+                {s.label}
               </a>
             ))}
           </div>
           <div className="flex flex-col gap-2">
             <span className="label text-paper/50">{profile.cv ? "Games & CV" : "Games"}</span>
             <a href={profile.gamesUrl} target="_blank" rel="noopener noreferrer" className="w-fit text-[15px] text-paper/80 hover:text-accent">
-              <Scramble text="Play my games ↗" hover />
+              Play my games ↗
             </a>
             {profile.cv && (
               <a href={profile.cv} target="_blank" rel="noopener noreferrer" data-umami-event="Open CV" className="w-fit text-[15px] text-paper/80 hover:text-accent">
-                <Scramble text="Download CV ↓" hover />
+                Download CV ↓
               </a>
             )}
           </div>
@@ -95,7 +95,7 @@ export function Contact() {
           <div className="flex flex-col gap-2 md:items-end">
             <span className="label text-paper/50">© {new Date().getFullYear()} {profile.name}</span>
             <a href="#top" className="w-fit text-[15px] text-paper/80 hover:text-accent">
-              <Scramble text="Back to top ↑" hover />
+              Back to top ↑
             </a>
           </div>
         </div>

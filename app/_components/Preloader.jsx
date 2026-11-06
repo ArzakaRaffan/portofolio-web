@@ -6,7 +6,7 @@ import { lenis } from "./Providers";
 import { Logo } from "./Logo";
 
 const LINES = ["Booting", "Compiling shaders", "Placing pixels", "Spawning player", "Ready"];
-const DURATION = 1900;
+const DURATION = 1000;
 const BURST_LINES = 260;
 const BURST_MS = 1100;
 
