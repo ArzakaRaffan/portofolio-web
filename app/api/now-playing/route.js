@@ -1,40 +1,26 @@
 export const dynamic = "force-dynamic";
 
-const { SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN } = process.env;
+const LISTENBRAINZ = "https://api.listenbrainz.org/1/user/arzakaraffan/playing-now";
 
-async function accessToken() {
-  const res = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: { Authorization: `Basic ${Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64")}` },
-    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: SPOTIFY_REFRESH_TOKEN }),
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`Spotify login failed: ${res.status} ${(await res.json()).error}`);
-  return (await res.json()).access_token;
+async function read(url) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`${new URL(url).host} answered ${res.status}`);
+  return res.json();
 }
 
-/** The song I am playing, or null. */
+/** The song I am playing, or null. ListenBrainz follows my Spotify, and Spotify gives the cover to anybody. */
 async function currentSong() {
-  const res = await fetch("https://api.spotify.com/v1/me/player/currently-playing", {
-    headers: { Authorization: `Bearer ${await accessToken()}` },
-    cache: "no-store",
-  });
-  if (res.status === 204) return null;
-  if (!res.ok) throw new Error(`Spotify player failed: ${res.status} ${await res.text()}`);
-  const { is_playing, currently_playing_type, item } = await res.json();
-  // Files from my own disk have no page on Spotify to link to
-  if (!is_playing || currently_playing_type !== "track" || item.is_local) return null;
-  return {
-    title: item.name,
-    artist: item.artists.map((artist) => artist.name).join(", "),
-    cover: item.album.images[0].url,
-    url: item.external_urls.spotify,
-  };
+  const { payload } = await read(LISTENBRAINZ);
+  if (!payload.listens.length) return null;
+  const { track_name, artist_name, additional_info } = payload.listens[0].track_metadata;
+  const url = additional_info.origin_url;
+  const { thumbnail_url } = await read(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
+  return { title: track_name, artist: artist_name, cover: thumbnail_url, url };
 }
 
 export async function GET() {
   try {
-    // Vercel answers everybody from one copy for 15 seconds, so visitors do not use up my Spotify quota
+    // Vercel answers everybody from one copy for 15 seconds, so visitors do not reach ListenBrainz each time
     return Response.json({ playing: await currentSong() }, { headers: { "Cache-Control": "public, s-maxage=15" } });
   } catch (error) {
     console.error(error.message);
