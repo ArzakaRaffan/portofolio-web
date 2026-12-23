@@ -52,18 +52,21 @@
 .outside { position: absolute; left: calc(var(--u) * -8); width: calc(var(--u) * 264); height: 100%; background-size: 100% 100%; image-rendering: pixelated; transform: translateX(calc(var(--look) * var(--u) * -12)); transition: transform 0.6s ease-out; }
 .cloud { width: calc(var(--u) * 58); height: calc(var(--u) * 13); top: calc(var(--u) * 9); left: calc(var(--u) * -60); animation: drift 90s linear -30s infinite; }
 .cloud.late { top: calc(var(--u) * 24); animation-delay: -72s; animation-duration: 120s; }
-.train { width: calc(var(--u) * 76); height: calc(var(--u) * 9); top: calc(var(--u) * 63); left: calc(var(--u) * -80); animation: ride 22s linear -4s infinite; }
-.cat { --frames: 8; left: calc(var(--u) * 284); top: calc(var(--u) * 73); width: calc(var(--u) * 34); height: calc(var(--u) * 40); animation: flip 3.6s steps(8) infinite; }
+.train { width: calc(var(--u) * 76); height: calc(var(--u) * 9); top: calc(var(--u) * 63); left: calc(var(--u) * -80); animation: ride 18s linear -4s infinite; }
+.cat { left: calc(var(--u) * 281); top: calc(var(--u) * 59); width: calc(var(--u) * 40); height: calc(var(--u) * 54); animation: watch 3.6s steps(8) infinite; }
+.cat.startled { animation: startle 1.6s steps(4), hop 0.4s ease-out; }
 .me { left: calc(var(--u) * 164); top: calc(var(--u) * 86); width: calc(var(--u) * 72); height: calc(var(--u) * 78); animation: flip 2s steps(8) infinite; }
 .ball { left: calc(var(--u) * 348); top: calc(var(--u) * 95); width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #ffb454; animation: across 3.1s steps(24) infinite alternate, down 1.7s steps(9) infinite alternate; }
 .caret { left: calc(var(--u) * 177); top: calc(var(--u) * 103); width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #ffb454; animation: blink 1.2s steps(2, jump-none) infinite; }
 .glow { mix-blend-mode: screen; }
 .spot { position: absolute; }
 .lamp { left: calc(var(--u) * 118); top: calc(var(--u) * 86); width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
+.pet { left: calc(var(--u) * 288); top: calc(var(--u) * 72); width: calc(var(--u) * 28); height: calc(var(--u) * 42); }
 .arcade { left: calc(var(--u) * 334); top: calc(var(--u) * 54); width: calc(var(--u) * 54); height: calc(var(--u) * 100); }
 .spot span { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 4px; padding: 3px 9px; border-radius: 5px; background: #1f2747; color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; transition: opacity 0.2s, translate 0.2s; }
 .spot:is(:hover, :focus-visible) span { opacity: 1; translate: -50% 0; }
-.room[data-still] i { animation-play-state: paused; }
+.startled ~ .pet span { opacity: 0 !important; transition: none; }
+.room[data-still="true"] i:not(.startled) { animation-play-state: paused; }
 
 .walls { background-image: url(/assets/room/room-light.png); } .outside { background-image: url(/assets/room/outside-light.png); }
 .cloud { background-image: url(/assets/room/cloud-light.png); } .train { background-image: url(/assets/room/train-light.png); }
@@ -74,9 +77,12 @@
 [data-theme="dark"] .glow { background-image: url(/assets/room/glow-dark.png); }
 
 @keyframes drift { to { transform: translateX(calc(var(--u) * 330)); } }
-@keyframes ride { 0% { transform: none; } 60%, 100% { transform: translateX(calc(var(--u) * 350)); } }
+@keyframes ride { 0% { transform: none; } 75%, 100% { transform: translateX(calc(var(--u) * 350)); } }
 @keyframes blink { from { opacity: 1; } to { opacity: 0; } }
 @keyframes flip { to { background-position-x: calc(100% * 8 / 7); } }
+@keyframes watch { to { background-position-x: calc(var(--u) * -320); } }
+@keyframes startle { from { background-position-x: calc(var(--u) * -320); } to { background-position-x: calc(var(--u) * -480); } }
+@keyframes hop { 40% { transform: translateY(calc(var(--u) * -9)); } }
 @keyframes across { to { translate: calc(var(--u) * 24) 0; } }
 @keyframes down { to { transform: translateY(calc(var(--u) * -9)); } }
 
@@ -88,9 +94,10 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .scene i, .strip { animation: none; }
+  .room:not([data-still="false"]) i:not(.startled) { animation-play-state: paused; }
+  .cat.startled { animation: startle 1.6s steps(4); }
+  .strip { animation: none; }
   .outside { transform: none; }
-  .train { left: calc(var(--u) * 176); }
   *, .project::details-content { transition-duration: 0.001ms !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }

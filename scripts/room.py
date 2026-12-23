@@ -15,13 +15,13 @@ THEMES = {
         wall="#e3e9f7", wall_low="#d5ddf1", trim="#c3cdE8", floor="#b9c5e4", board="#aab8dc", rug="#8a9bd0", rug2="#a3b1dd",
         frame="#ffffff", frame2="#c9d3ec", desk="#4a5c9e", desk2="#35447f", dark="#222c58", mid="#5d70b4", pale="#f6f8fe",
         screen="#28336a", code="#8fa6f2", code2="#ffb454", code3="#6fd3c0", hair="#262a4a", hair2="#3b4270", skin="#e0a57a", shirt="#ffffff", shirt2="#cfd8ef",
-        amber="#ffb454", amber2="#e58f2f", leaf="#5aa58c", leaf2="#3d7f70", cat="#f29a4a", cat2="#cf7430", lamp="#ffb454", glow=None,
+        amber="#ffb454", amber2="#e58f2f", leaf="#5aa58c", leaf2="#3d7f70", cat="#f29a4a", cat2="#cf7430", belly="#fbd3a2", eye="#ffffff", pupil="#1f2747", lamp="#ffb454", glow=None,
         sky=["#a9c4f7", "#bdd2fa", "#d3e0fb", "#e8ecfb", "#fbeadb"], sun="#ffc46b", far="#b3c3ec", near="#8ea3dc", front="#6c83c6", lit="#cfdafa", tree="#7fa9b4", rail="#56699f", cloud="#f8faff"),
     "dark": dict(
         wall="#232b54", wall_low="#1d2447", trim="#313b6c", floor="#191f40", board="#141934", rug="#303b74", rug2="#3d4a8a",
         frame="#46538f", frame2="#323d70", desk="#39478a", desk2="#28336a", dark="#0f1430", mid="#4a5a9f", pale="#aebbe8",
         screen="#131a3c", code="#8fa6f2", code2="#ffb454", code3="#6fd3c0", hair="#12152e", hair2="#2b3160", skin="#c98d66", shirt="#c2cbea", shirt2="#8e9aca",
-        amber="#ffb454", amber2="#d9842a", leaf="#3f7d70", leaf2="#2b5a55", cat="#d98540", cat2="#a95d29", lamp="#ffe0a3", glow="#ffcf87",
+        amber="#ffb454", amber2="#d9842a", leaf="#3f7d70", leaf2="#2b5a55", cat="#d98540", cat2="#a95d29", belly="#eab27a", eye="#fff3dc", pupil="#12172e", lamp="#ffe0a3", glow="#ffcf87",
         sky=["#0e1433", "#131a40", "#1a2350", "#253064", "#37407a"], sun="#f3ecd2", far="#26316a", near="#1b2451", front="#121939", lit="#ffcf87", tree="#17213f", rail="#0c1130", cloud="#2a3569"),
 }
 
@@ -211,7 +211,7 @@ def me(name, colors):
     for frame in range(8):
         pen = Pen((72, 78), colors)
         nod = 1 if frame in (2, 3, 6) else 0
-        left, right = (frame % 2), (frame + 1) % 2
+        left, right = (frame % 2) * 2, (frame + 1) % 2 * 2
         pen.rect(15, 32, 42, 3, "dark"); pen.rect(17, 32, 38, 1, "mid")
         for x, lift in ((12, left), (53, right)):
             pen.box(x, 29 + lift, 7, 5, "skin")
@@ -232,8 +232,8 @@ def me(name, colors):
 
 
 def cat(name, colors):
-    """Watching the train from the sill, tail over the edge."""
-    sheet = Image.new("RGBA", (34 * 8, 40))
+    """Eight frames watching the train from the sill, then four frames startled and facing us."""
+    sheet = Image.new("RGBA", (40 * 12, 54))
     for frame in range(8):
         pen = Pen((34, 40), colors)
         pen.box(11, 12, 12, 8, "cat"); pen.box(9, 15, 16, 12, "cat"); pen.box(7, 20, 20, 7, "cat")
@@ -246,7 +246,35 @@ def cat(name, colors):
             pen.rect(9 - (y > 19) * 2, y, 4, 1, "cat2"); pen.rect(21 + (y > 19) * 2, y, 4, 1, "cat2")
         sway = (0, 0, 1, 2, 3, 2, 1, 0)[frame]
         pen.rect(22, 24, 5, 3, "cat"); pen.rect(25, 26, 3, 6, "cat"); pen.rect(25 + sway // 2, 31, 3, 4, "cat"); pen.rect(25 + sway, 34, 3, 3, "cat2")
-        sheet.paste(pen.image, (frame * 34, 0))
+        sheet.paste(pen.image, (frame * 40 + 3, 14))
+    for frame in range(4):
+        pen = Pen((40, 54), colors)
+        scared = frame < 2
+        # Tail straight up and puffed while scared, then lower
+        top = 14 if scared else 22
+        pen.box(31, top, 5, 40 - top, "cat"); pen.rect(32, top, 3, 4, "cat2"); pen.rect(27, 36, 6, 4, "cat")
+        if scared:
+            for y in (19, 24, 29):
+                pen.rect(29 + frame, y, 8 - frame, 1, "cat")
+        pen.box(13, 26, 14, 8, "cat"); pen.box(11, 29, 18, 12, "cat")
+        pen.box(15, 30, 10, 9, "belly"); pen.box(13, 37, 6, 4, "cat"); pen.box(21, 37, 6, 4, "cat")
+        if scared:
+            for y in (31, 34, 37):
+                pen.rect(9 + frame, y, 2, 1, "cat"); pen.rect(29, y, 2 - frame, 1, "cat")
+        for ear in (11, 24):
+            pen.rect(ear, 14, 5, 4, "cat"); pen.rect(ear + 1, 12, 3, 2, "cat"); pen.rect(ear + 2, 15, 1, 2, "cat2")
+        pen.box(10, 16, 20, 13, "cat"); pen.rect(18, 16, 1, 3, "cat2"); pen.rect(21, 16, 1, 3, "cat2")
+        for eye in (12, 23):
+            if scared:
+                pen.box(eye, 19, 5, 5, "eye"); pen.rect(eye + 2, 21, 1, 2, "pupil")
+            elif frame == 2:
+                pen.rect(eye + 1, 20, 3, 3, "pupil"); pen.rect(eye + 1, 20, 1, 1, "eye")
+            else:
+                pen.rect(eye + 1, 22, 3, 1, "pupil")
+        pen.rect(19, 23, 2, 1, "cat2"); pen.rect(19, 25, 2, 2 if scared else 1, "pupil")
+        if scared:
+            pen.rect(19, 1, 3, 6, "amber"); pen.rect(19, 8, 3, 2, "amber")
+        sheet.paste(pen.image, ((frame + 8) * 40, 0))
     sheet.save(f"{OUT}/cat-{name}.png", optimize=True)
 
 
