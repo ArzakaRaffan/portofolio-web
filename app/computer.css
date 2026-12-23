@@ -63,7 +63,7 @@ html:has(.pov[open]) { overflow: hidden; }
 .window { position: absolute; display: flex; width: min(580px, 60cqw); max-height: calc(100% - 64px); flex-direction: column; overflow: hidden; border: 1px solid #343a4f; border-radius: 8px; background: #121212; transition: opacity 0.2s, translate 0.2s, scale 0.2s, display 0.2s allow-discrete; }
 .window[hidden] { display: none; opacity: 0; translate: 0 80px; scale: 0.85; }
 @starting-style { .window:not([hidden]) { opacity: 0; translate: 0 16px; scale: 0.95; } }
-.window.spotify { top: 24px; left: 16cqw; } .window.netflix { top: 52px; left: 36cqw; } .window.projects { top: 36px; left: 22cqw; } .window.fishing { top: 16px; left: 30cqw; width: min(480px, 56cqw); max-height: calc(100% - 20px); } .window.notes { top: 56px; left: 40cqw; width: min(460px, 56cqw); }
+.window.spotify { top: 24px; left: 16cqw; } .window.netflix { top: 52px; left: 36cqw; }
 .window header { display: flex; flex: none; align-items: center; gap: 8px; height: 36px; padding-left: 12px; background: #1c2030; touch-action: none; user-select: none; }
 .window h2 { flex: 1; font-size: 13px; font-weight: 500; }
 .window header button { display: grid; width: 42px; height: 100%; place-items: center; }
@@ -119,49 +119,12 @@ html:has(.pov[open]) { overflow: hidden; }
 .shelf a:hover img { outline: 2px solid #fff; outline-offset: -2px; }
 .credit { margin-top: 16px; padding: 0 20px; font-size: 12px; color: #a7a7a7; } .credit a { text-decoration: underline; text-underline-offset: 3px; }
 
-.files { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
-.files button { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 6px; font-size: 13px; }
-.files button:hover { background: #232838; }
-.projects .files button:not(:hover) .strip { animation-play-state: paused; }
-.up { margin-bottom: 12px; font-size: 13px; color: #a7b4d8; } .up:hover { color: #fff; }
-.up::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 2px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; rotate: 45deg; }
-.projects :is(video, .content > img) { width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; background: #05070f; object-fit: cover; object-position: top; }
-.projects h3 { margin: 16px 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-.facts { margin: 8px 0 16px; font-size: 13px; color: #a7a7a7; }
-.visit { display: inline-block; padding: 7px 14px; border-radius: 6px; background: #ffb454; font-weight: 600; color: #1f2747; } .visit:hover { background: #ffc67d; }
-
-/* The dock goes on below the picture, so a thumb there does not cover the cat */
-.fishing .content { padding: 0; background: repeating-linear-gradient(#b9733f 0 24px, #7c4727 24px 26px); touch-action: none; }
-.tally { display: flex; background: #121212; gap: 20px; padding: 10px 16px; font-size: 13px; color: #a7b4d8; font-variant-numeric: tabular-nums; } .tally b { margin-left: 4px; color: #fff; }
-.dock { position: relative; } .dock canvas { display: block; width: 100%; image-rendering: pixelated; }
-.ready { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding-bottom: 14%; font-size: 18px; font-weight: 600; }
-.ready button { padding: 8px 20px; border-radius: 6px; background: #ffb454; font-size: 14px; color: #1f2747; } .ready button:hover { background: #ffc67d; }
-.ready .how { font-size: 12px; font-weight: 400; color: #c3cdf5; }
-
-/* Paper, so it does not look like the other windows */
-.notes .content { display: flex; min-height: 220px; padding: 0; background: #fbf4e4; color: #2c3768; color-scheme: light; }
-.pages { flex: none; width: 34%; padding: 10px 8px; background: #f1e6cd; }
-.pages button { width: 100%; padding: 7px 10px; border-radius: 5px; font-size: 13px; text-align: left; } .pages button:hover { background: #e9dab8; } .pages button[aria-pressed="true"] { background: #ffb454; font-weight: 600; }
-.page { flex: 1; padding: 16px 20px 20px; animation: appear 0.25s; }
-.page h3 { margin-bottom: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; } .page p { padding: 7px 0; border-bottom: 1px solid #e6d9bb; }
-
 @container (max-width: 520px) {
   .taskbar { justify-content: flex-start; padding-left: 6px; }
   .shelf .watched { grid-template-columns: repeat(6, 1fr); }
   .mixes { grid-template-columns: 1fr 1fr; } .mixes button { gap: 8px; font-size: 12px; } .mixes .mosaic { width: 44px; }
   .window[aria-label] { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
   .window .content { flex: 1; }
-}
-/* A phone on its side */
-@media (max-height: 480px) {
-  .window.fishing { top: 0; max-height: 100%; }
-  .dock { width: 200px; margin: 0 auto; }
-  .tally { gap: 12px; padding: 6px 12px; }
-  .ready { font-size: 14px; } .ready .how { display: none; }
-}
-/* No room for the date next to six buttons */
-@container (max-width: 400px) {
-  .taskbar { gap: 0; } .clock span + span { display: none; }
 }
 @media (max-width: 639px) {
   /* The sill is out of view on a phone, so the cat sleeps on top of the monitor */
