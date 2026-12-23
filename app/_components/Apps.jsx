@@ -3,7 +3,52 @@ import { Sprite } from "./Sprite";
 import { Out, track } from "./ui";
 import { projects } from "@/lib/data";
 import { notes, recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
-import { topSongs } from "@/lib/songs";
+import { playlists } from "@/lib/songs";
+
+const picture = (cover) => `https://i.scdn.co/image/${cover}`;
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+const lasts = (songs) => {
+  const minutes = Math.round(songs.reduce((sum, { seconds }) => sum + seconds, 0) / 60);
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} hr ${minutes % 60} min`;
+};
+const Bars = () => <span className="bars" aria-hidden="true"><i /><i /><i /></span>;
+
+/** The first four different covers of a playlist. */
+const Mosaic = ({ songs }) => (
+  <span className="mosaic" aria-hidden="true">{[...new Set(songs.map(({ cover }) => cover))].slice(0, 4).map((cover) => <img key={cover} src={picture(cover)} alt="" />)}</span>
+);
+
+/** One playlist at a time. The row of the song I am playing is green. */
+function Playlists({ playing }) {
+  const [open, setOpen] = useState(0);
+  const { kind, name, songs } = playlists[open];
+  return (
+    <>
+      <ul className="mixes">
+        {playlists.map((list, i) => <li key={list.name}><button type="button" aria-pressed={i === open} onClick={() => setOpen(i)}><Mosaic songs={list.songs} />{list.name}</button></li>)}
+      </ul>
+      <div key={name} className="mix">
+        <Mosaic songs={songs} />
+        <div><p>{kind}</p><h3>{name}</h3><p>{spotifyProfile.name}, {songs.length} songs, {lasts(songs)}</p></div>
+      </div>
+      <ol className="tracks">
+        {songs.map(({ title, artist, id, cover, seconds }, i) => {
+          const url = `https://open.spotify.com/track/${id}`;
+          return (
+            <li key={id} data-playing={url === playing || undefined}>
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {url === playing ? <Bars /> : <span className="number">{i + 1}</span>}
+                <img src={picture(cover)} alt="" loading="lazy" />
+                <span className="name"><b>{title}</b>{artist}</span>
+                <span>{clock(seconds)}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+}
 
 export function Spotify() {
   // undefined while loading, null when there is none
@@ -28,24 +73,14 @@ export function Spotify() {
         <img src={spotifyProfile.picture} alt="" />
         <span>Profile<b>{spotifyProfile.name}</b></span>
       </a>
-      <p className="label">{song && !song.playing ? "Last played" : "Now playing"}{song?.playing && !failed && <span className="bars" aria-hidden="true"><i /><i /><i /></span>}</p>
-      {song && !failed ? (
+      <p className="label">{song && !song.playing ? "Last played" : "Now playing"}{song?.playing && <Bars />}</p>
+      {song ? (
         <div key={song.url} className="song">
           <a href={song.url} target="_blank" rel="noopener noreferrer"><img src={song.cover} alt={`Cover of ${song.title}`} /></a>
           <div><h3>{song.title}</h3><p>{song.artist}</p><Out href={song.url} className="pill">Play on Spotify</Out></div>
         </div>
       ) : <p className="none" role="status">{message}</p>}
-      <h3 className="top">My top songs of all time</h3>
-      <ul className="covers">
-        {topSongs.map(({ title, artist, id, cover }) => (
-          <li key={id}>
-            <a href={`https://open.spotify.com/track/${id}`} target="_blank" rel="noopener noreferrer" title={`${title}, ${artist}`}>
-              <img src={`https://i.scdn.co/image/${cover}`} alt="" loading="lazy" />
-              <b>{title}</b><span>{artist}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Playlists playing={song?.playing ? song.url : null} />
     </>
   );
 }
