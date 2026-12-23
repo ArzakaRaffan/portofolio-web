@@ -22,8 +22,8 @@ async function latestSong() {
 
 export async function GET() {
   try {
-    // Vercel answers everybody from one copy for 15 seconds, so visitors do not reach ListenBrainz each time
-    return Response.json({ song: await latestSong() }, { headers: { "Cache-Control": "public, s-maxage=15" } });
+    // ListenBrainz can take seconds. Vercel keeps one copy for 15 seconds, and for another minute hands it out while it gets the next.
+    return Response.json({ song: await latestSong() }, { headers: { "Cache-Control": "public, s-maxage=15, stale-while-revalidate=60" } });
   } catch (error) {
     console.error(error.message);
     // Not 502: Cloudflare swaps the body of those for its own page and hides the reason

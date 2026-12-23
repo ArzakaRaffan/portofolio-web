@@ -86,8 +86,13 @@ html:has(.pov[open]) { overflow: hidden; }
 .song h3 { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; } .song p { margin: 4px 0 12px; color: #a7a7a7; }
 .pill { display: inline-block; padding: 6px 14px; border-radius: 99px; background: #1ed760; font-weight: 600; color: #121212; }
 
-.mix { display: flex; align-items: flex-end; gap: 16px; margin: 28px -20px 0; padding: 20px 20px 16px; background: linear-gradient(#2f3b6e, #121212); }
+.mixes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 28px; }
+.mixes button { display: flex; width: 100%; height: 100%; align-items: center; gap: 10px; overflow: hidden; border-radius: 4px; background: #242424; font-size: 13px; font-weight: 600; line-height: 1.25; text-align: left; }
+.mixes button:hover { background: #333; } .mixes button[aria-pressed="true"] { background: #2f3b6e; }
+.mixes .mosaic { width: 52px; border-radius: 0; box-shadow: none; }
+.mix { display: flex; align-items: flex-end; gap: 16px; margin: 20px -20px 0; padding: 20px 20px 16px; background: linear-gradient(#2f3b6e, #121212); }
 .mosaic { display: grid; flex: none; width: 112px; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 4px; box-shadow: 0 4px 24px rgb(0 0 0 / 0.4); } .mosaic img { aspect-ratio: 1; }
+.mix, .tracks { animation: appear 0.25s; }
 .mix h3 { margin: 2px 0 6px; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -0.04em; } .mix p { font-size: 13px; color: #c5c9d6; }
 .tracks { margin: 0 -8px; }
 .tracks a { display: grid; grid-template-columns: 24px 40px 1fr auto; align-items: center; gap: 12px; padding: 6px 8px; border-radius: 4px; font-size: 13px; color: #a7a7a7; font-variant-numeric: tabular-nums; }
@@ -165,6 +170,6 @@ html:has(.pov[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .boot .bar span { animation: load 0.6s steps(1) both; }
-  .desktop, .start, .song, .shelf li, .stroll, .bars i, .page, .boot .catmark { animation: none; }
+  .desktop, .start, .song, .mix, .tracks, .shelf li, .stroll, .bars i, .page, .boot .catmark { animation: none; }
   .window { transition: none; }
 }
