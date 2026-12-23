@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Out } from "./ui";
-import { netflix, spotifyProfile } from "@/lib/desktop";
+import { lastWatched, shelves, spotifyProfile } from "@/lib/desktop";
 
 export function Spotify() {
   // undefined while loading, null when nothing is on
@@ -34,12 +34,23 @@ export function Spotify() {
 }
 
 export function Netflix() {
-  return netflix.map(({ heading, titles }) => (
-    <div key={heading} className="shelf">
-      <h3>{heading}</h3>
-      {titles.length ? (
-        <ul>{titles.map(({ title, note }) => <li key={title}><b>{title}</b><span>{note}</span></li>)}</ul>
-      ) : <p className="none">Nothing here yet.</p>}
-    </div>
-  ));
+  return (
+    <>
+      <div className="shelf">
+        <h3>Recently watched</h3>
+        <a href={lastWatched.url} target="_blank" rel="noopener noreferrer" className="wide"><img src={`/assets/posters/${lastWatched.poster}.webp`} alt={`${lastWatched.title} (${lastWatched.year})`} /></a>
+      </div>
+      {shelves.map(({ heading, titles }) => (
+        <div key={heading} className="shelf">
+          <h3>{heading}</h3>
+          <ul>
+            {titles.map(({ title, year, poster, url }) => (
+              <li key={title}><a href={url} target="_blank" rel="noopener noreferrer" title={`${title} (${year})`}><img src={`/assets/posters/${poster}.webp`} alt={`${title} (${year})`} /></a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p className="credit">Posters from <Out href="https://letterboxd.com/arzakaraffan/">Letterboxd</Out> and <Out href="https://www.tvmaze.com">TVmaze</Out></p>
+    </>
+  );
 }

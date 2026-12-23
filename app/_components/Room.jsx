@@ -35,15 +35,9 @@ export function Room() {
     pushed.current = false;
   };
 
-  // The city shifts a little against the window as the pointer moves, which gives it depth.
-  const look = (e) => {
-    const box = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty("--look", (e.clientX - box.left) / box.width - 0.5);
-  };
-
   return (
     <figure className="home" data-still={paused ?? undefined}>
-      <div ref={ref} onPointerMove={look} className="room">
+      <div ref={ref} className="room">
         <div className="scene">
           <View>
             <i className="display" />

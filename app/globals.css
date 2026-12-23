@@ -44,12 +44,12 @@
 .project[open]::details-content { height: auto; }
 
 /* The room is 400 x 172 units, --u is one of them. Phones see it from the lamp to the arcade machine. */
-.room { --look: 0; container-type: inline-size; overflow: hidden; border-radius: 12px; aspect-ratio: 400 / 172; }
+.room { container-type: inline-size; overflow: hidden; border-radius: 12px; aspect-ratio: 400 / 172; }
 .scene { --u: calc(100cqw / 400); position: relative; width: calc(var(--u) * 400); height: calc(var(--u) * 172); }
 .scene i { position: absolute; display: block; background-size: auto 100%; background-repeat: no-repeat; image-rendering: pixelated; }
 .scene .walls, .scene .glow { inset: 0; }
 .glass { position: absolute; left: calc(var(--u) * 76); top: calc(var(--u) * 14); width: calc(var(--u) * 248); height: calc(var(--u) * 84); overflow: hidden; }
-.outside { position: absolute; left: calc(var(--u) * -8); width: calc(var(--u) * 264); height: 100%; background-size: 100% 100%; image-rendering: pixelated; transform: translateX(calc(var(--look) * var(--u) * -12)); transition: transform 0.6s ease-out; }
+.outside { position: absolute; left: calc(var(--u) * -8); width: calc(var(--u) * 264); height: 100%; background-size: 100% 100%; image-rendering: pixelated; }
 .cloud { width: calc(var(--u) * 58); height: calc(var(--u) * 13); top: calc(var(--u) * 9); left: calc(var(--u) * -60); animation: drift 90s linear -30s infinite; }
 .cloud.late { top: calc(var(--u) * 24); animation-delay: -72s; animation-duration: 120s; }
 .train { width: calc(var(--u) * 76); height: calc(var(--u) * 9); top: calc(var(--u) * 63); left: calc(var(--u) * -80); animation: ride 18s linear -4s infinite; }
@@ -101,7 +101,6 @@
   .home:not([data-still="false"]) .scene i:not(.startled) { animation-play-state: paused; }
   .cat.startled { animation: startle 1.6s steps(4); }
   .strip { animation: none; }
-  .outside { transform: none; }
   *, .project::details-content { transition-duration: 0.001ms !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }

@@ -55,7 +55,7 @@ function Window({ app, order, hidden, onFront, onHide, onClose }) {
 
   return (
     <section ref={ref} aria-label={app} hidden={hidden} onPointerDown={onFront} className={`window ${app.toLowerCase()}`} style={{ ...at, zIndex: order + 1 }}>
-      <header onPointerDown={hold} onPointerMove={drag} onPointerUp={() => { grab.current = null; }} onPointerCancel={() => { grab.current = null; }}>
+      <header onPointerDown={hold} onPointerMove={drag} onLostPointerCapture={() => { grab.current = null; }}>
         <Logo app={app} /><h2>{app}</h2>
         <button type="button" onClick={onHide} aria-label={`Minimize ${app}`}><svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg></button>
         <button type="button" onClick={onClose} aria-label={`Close ${app}`} className="close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" /></svg></button>
