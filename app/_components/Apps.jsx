@@ -74,7 +74,10 @@ export function Spotify() {
       <p className="label">{song && !song.playing ? "Last played" : "Now playing"}{song?.playing && <Bars />}</p>
       {song ? (
         <div key={song.url} className="song">
-          <a href={song.url} target="_blank" rel="noopener noreferrer"><img src={song.cover} alt={`Cover of ${song.title}`} /></a>
+          <a href={song.url} target="_blank" rel="noopener noreferrer" className={song.playing ? "sleeve on" : "sleeve"}>
+            <img src={song.cover} alt={`Cover of ${song.title}`} />
+            {song.playing && <span className="record" aria-hidden="true"><img src={song.cover} alt="" /></span>}
+          </a>
           <div><h3>{song.title}</h3><p>{song.artist}</p><Out href={song.url} className="pill">Play on Spotify</Out></div>
         </div>
       ) : <p className="none" role="status">{message}</p>}
