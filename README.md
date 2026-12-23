@@ -23,7 +23,7 @@ npm run dev
 
 ## Now playing
 
-`app/api/now-playing` reads the current song from ListenBrainz, which follows my Spotify account, and the cover from Spotify's public embed data. No keys are needed. If songs stop showing up, reconnect Spotify at https://listenbrainz.org/settings/music-services/details/.
+`app/api/now-playing` reads the current song, or the last one, from ListenBrainz, which follows my Spotify account, and the cover from Spotify's public embed data. No keys are needed. If songs stop showing up, reconnect Spotify at https://listenbrainz.org/settings/music-services/details/.
 
 ## Adding a project
 

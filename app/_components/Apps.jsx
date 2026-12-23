@@ -4,32 +4,35 @@ import { recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop
 import { topSongs } from "@/lib/songs";
 
 export function Spotify() {
-  // undefined while loading, null when nothing is on
-  const [playing, setPlaying] = useState();
+  // undefined while loading, null when there is none
+  const [song, setSong] = useState();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const ask = async () => {
       const res = await fetch("/api/now-playing");
       setFailed(!res.ok);
-      if (res.ok) setPlaying((await res.json()).playing);
+      if (res.ok) setSong((await res.json()).song);
     };
     ask();
     const timer = setInterval(ask, 20000);
     return () => clearInterval(timer);
   }, []);
 
-  const message = failed ? "Spotify is not answering, try again later." : playing === undefined ? "Asking Spotify..." : "Nothing playing right now.";
+  const message = failed ? "Spotify is not answering, try again later." : song === undefined ? "Asking Spotify..." : "Nothing playing right now.";
   return (
     <>
-      <p className="label">Now playing</p>
-      {playing && !failed ? (
+      <a href={spotifyProfile.url} target="_blank" rel="noopener noreferrer" className="profile">
+        <img src={spotifyProfile.picture} alt="" />
+        <span>Profile<b>{spotifyProfile.name}</b></span>
+      </a>
+      <p className="label">{song && !song.playing ? "Last played" : "Now playing"}</p>
+      {song && !failed ? (
         <div className="song">
-          <a href={playing.url} target="_blank" rel="noopener noreferrer"><img src={playing.cover} alt={`Cover of ${playing.title}`} /></a>
-          <div><h3>{playing.title}</h3><p>{playing.artist}</p><Out href={playing.url} className="pill">Play on Spotify</Out></div>
+          <a href={song.url} target="_blank" rel="noopener noreferrer"><img src={song.cover} alt={`Cover of ${song.title}`} /></a>
+          <div><h3>{song.title}</h3><p>{song.artist}</p><Out href={song.url} className="pill">Play on Spotify</Out></div>
         </div>
       ) : <p className="none" role="status">{message}</p>}
-      <Out href={spotifyProfile} className="more">See my Spotify profile</Out>
       <h3 className="top">My top songs of all time</h3>
       <ul className="covers">
         {topSongs.map(({ title, artist, id, cover }) => (
