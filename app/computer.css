@@ -49,9 +49,9 @@ html:has(.pov[open]) { overflow: hidden; }
 .start button:hover { background: #2a3045; }
 .start .off { margin-top: 6px; color: #ffb454; }
 
-.window { position: absolute; display: flex; width: min(400px, 60cqw); max-height: calc(100% - 64px); flex-direction: column; overflow: hidden; border: 1px solid #343a4f; border-radius: 8px; background: #121212; animation: appear 0.15s; }
+.window { position: absolute; display: flex; width: min(580px, 60cqw); max-height: calc(100% - 64px); flex-direction: column; overflow: hidden; border: 1px solid #343a4f; border-radius: 8px; background: #121212; animation: appear 0.15s; }
 .window[hidden] { display: none; }
-.window.spotify { top: 24px; left: 16cqw; } .window.netflix { top: 52px; left: 36cqw; width: min(580px, 60cqw); }
+.window.spotify { top: 24px; left: 16cqw; } .window.netflix { top: 52px; left: 36cqw; }
 .window header { display: flex; flex: none; align-items: center; gap: 8px; height: 36px; padding-left: 12px; background: #1c2030; touch-action: none; user-select: none; }
 .window h2 { flex: 1; font-size: 13px; font-weight: 500; }
 .window header button { display: grid; width: 42px; height: 100%; place-items: center; }
@@ -62,10 +62,16 @@ html:has(.pov[open]) { overflow: hidden; }
 
 .spotify .label { margin-bottom: 12px; font-weight: 600; color: #1ed760; }
 .song { display: flex; align-items: center; gap: 16px; }
-.song a { flex: none; } .song img { width: 112px; height: 112px; border-radius: 4px; }
-.song h3 { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; } .song p { margin: 4px 0 12px; color: #a7a7a7; }
+.song a { flex: none; } .song img { width: 160px; height: 160px; border-radius: 6px; }
+.song h3 { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; } .song p { margin: 4px 0 12px; color: #a7a7a7; }
 .pill { display: inline-block; padding: 6px 14px; border-radius: 99px; background: #1ed760; font-weight: 600; color: #121212; }
 .more { display: inline-block; margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; }
+
+.top { margin: 28px 0 12px; font-size: 16px; font-weight: 700; }
+.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 16px 12px; }
+.covers a { display: block; } .covers a:hover b { color: #1ed760; }
+.covers img { width: 100%; aspect-ratio: 1; border-radius: 4px; background: #2b2b2b; }
+.covers :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; } .covers b { margin-top: 6px; font-weight: 600; } .covers span { color: #a7a7a7; }
 
 .netflix .content { padding: 0 0 16px; }
 .shelf { margin-top: 16px; }

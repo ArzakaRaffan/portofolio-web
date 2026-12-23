@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Out } from "./ui";
 import { recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
+import { topSongs } from "@/lib/songs";
 
 export function Spotify() {
   // undefined while loading, null when nothing is on
@@ -28,7 +29,18 @@ export function Spotify() {
           <div><h3>{playing.title}</h3><p>{playing.artist}</p><Out href={playing.url} className="pill">Play on Spotify</Out></div>
         </div>
       ) : <p className="none" role="status">{message}</p>}
-      {spotifyProfile && <Out href={spotifyProfile} className="more">See my Spotify profile</Out>}
+      <Out href={spotifyProfile} className="more">See my Spotify profile</Out>
+      <h3 className="top">My top songs of all time</h3>
+      <ul className="covers">
+        {topSongs.map(({ title, artist, id, cover }) => (
+          <li key={id}>
+            <a href={`https://open.spotify.com/track/${id}`} target="_blank" rel="noopener noreferrer" title={`${title}, ${artist}`}>
+              <img src={`https://i.scdn.co/image/${cover}`} alt="" loading="lazy" />
+              <b>{title}</b><span>{artist}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

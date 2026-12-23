@@ -17,6 +17,7 @@ npm run dev
 | The room drawing and its colors | `scripts/room.py`, writes to `public/assets/room/` |
 | What moves in the room, light and dark | `app/globals.css` |
 | Netflix lists and Spotify profile on the computer | `lib/desktop.js` |
+| Top songs on the computer | `lib/songs.js` |
 | Pixel icons | `lib/sprites.js` |
 | Link preview | `app/opengraph-image.png` |
 
