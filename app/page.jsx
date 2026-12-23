@@ -1,5 +1,5 @@
-import { Portfolio } from "./_components/Portfolio";
+import { World } from "./_components/World";
 
 export default function Home() {
-  return <Portfolio />;
+  return <World />;
 }
