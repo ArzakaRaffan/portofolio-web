@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Netflix, Spotify } from "./Apps";
+import { Netflix, Spotify, Steam } from "./Apps";
 import { View } from "./View";
 import { track } from "./ui";
 import { logos } from "@/lib/logos";
 import "../computer.css";
 
-const APPS = { Spotify, Netflix };
+const APPS = { Spotify, Netflix, Steam };
 
 const CatMark = () => (
   <svg viewBox="0 0 12 10" className="catmark" aria-hidden="true">

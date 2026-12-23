@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Out, track } from "./ui";
-import { recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
+import { games, recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
 import { playlists } from "@/lib/songs";
 
 const picture = (cover) => `https://i.scdn.co/image/${cover}`;
@@ -107,6 +107,40 @@ export function Netflix() {
         </ul>
       </div>
       <p className="credit">Posters from <Out href="https://letterboxd.com/arzakaraffan/">Letterboxd</Out>, <Out href="https://www.tvmaze.com">TVmaze</Out> and <Out href="https://en.wikipedia.org/wiki/Clayface_(film)">Wikipedia</Out></p>
+    </>
+  );
+}
+
+/** Like the library in Steam: the games on the left, all covers or the page of one game on the right. */
+export function Steam() {
+  const [title, setTitle] = useState(null);
+  const game = games.find((entry) => entry.title === title);
+
+  return (
+    <>
+      <ul className="owned">
+        {games.map((entry) => (
+          <li key={entry.title}><button type="button" aria-pressed={entry === game} onClick={() => setTitle(entry.title)}><img src={`/assets/games/${entry.image}.webp`} alt="" />{entry.title}</button></li>
+        ))}
+      </ul>
+      {game ? (
+        <div key={title} className="game">
+          <img src={`/assets/games/${game.image}-wide.webp`} alt="" />
+          <button type="button" className="back" onClick={() => setTitle(null)}>All games</button>
+          <h3>{game.title}</h3>
+          <p>{game.studio}, {game.year}</p>
+          <Out href={`https://store.steampowered.com/app/${game.app}/`} className="store" {...track("Open game", game.title)}>See it on Steam</Out>
+        </div>
+      ) : (
+        <div className="library">
+          <h3>All games <span>({games.length})</span></h3>
+          <ul>
+            {games.map((entry) => (
+              <li key={entry.title}><button type="button" title={entry.title} onClick={() => setTitle(entry.title)}><img src={`/assets/games/${entry.image}.webp`} alt={entry.title} /></button></li>
+            ))}
+          </ul>
+        </div>
+      )}
     </>
   );
 }
