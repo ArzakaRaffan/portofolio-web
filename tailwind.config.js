@@ -4,24 +4,16 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: "#F2F1EC",
-        tile: "#E8E6DF",
-        ink: "#0E0E0E",
-        "ink-2": "#4F4D48",
-        "ink-3": "#8A877F",
-        line: "rgba(14,14,14,0.12)",
-        "line-inv": "rgba(242,241,236,0.14)",
-        accent: "#FF4D00",
+        paper: "#FFFFFF",
+        ink: "#141414",
+        "ink-2": "#666666",
+        line: "#E4E4E4",
+        orange: "#FFCDB2",
+        blue: "#C3DBFF",
+        yellow: "#FFE39A",
+        pink: "#F8D0DE",
       },
-      fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
-      },
-      maxWidth: { frame: "1360px" },
-      transitionTimingFunction: {
-        out: "cubic-bezier(0.16, 1, 0.3, 1)",
-        in: "cubic-bezier(0.7, 0, 0.84, 0)",
-      },
+      fontFamily: { sans: ["var(--font-jakarta)", "system-ui", "sans-serif"] },
     },
   },
   plugins: [],

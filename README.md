@@ -1,6 +1,6 @@
-# Arzaka Portfolio · v2 "Blueprint"
+# Arzaka Portfolio
 
-Next.js 14 (App Router) + Tailwind + framer-motion + Lenis. No env vars needed.
+Next.js 14 (App Router) and Tailwind. No env vars needed.
 
 ```bash
 npm install
@@ -9,17 +9,19 @@ npm run dev
 
 ## Where things live
 
-| Change… | File |
+| Change | File |
 |---|---|
-| Projects, highlights, experience, bio, socials, games link | `lib/data.js` |
-| Colors, fonts | `tailwind.config.js` |
-| Motion primitives (Scramble, SplitReveal, Reveal, Magnetic, Clock) | `app/_components/ui.jsx` |
-| Sections | `app/_components/*.jsx` |
+| Projects, awards, experience, toolkit, socials | `lib/data.js` |
+| Pixel drawings and their colors | `lib/sprites.js` |
+| How the pixels move | `app/_components/Stage.jsx` |
+| Intro text, scroll and hover logic | `app/_components/Portfolio.jsx` |
+| Section background colors | `tailwind.config.js` |
+| Link preview | `app/opengraph-image.png` |
 
-## Motion rules
+## Adding a project
 
-- Enter with expo-out (`EASE`), exit faster with expo-in (`EASE_IN`).
-- Split/scramble only on short headlines and labels.
-- Animate `transform`, `opacity`, `clip-path` only.
-- `prefers-reduced-motion`: no smooth scroll, static ASCII field, instant reveals.
-- Hover-only features have touch fallbacks (work thumbnails show inline on mobile).
+Add it to `projects` in `lib/data.js`. `figure` is the name of a sprite in `lib/sprites.js`, one per entry. `video` is optional.
+
+## Motion
+
+One canvas holds 1300 pixels that rebuild into the sprite of whatever is in the middle of the screen or under the cursor. The Pause button and `prefers-reduced-motion` show still sprites instead.
