@@ -176,20 +176,6 @@ def room(name, colors):
     pen.rect(112, 118, 176, 5, "desk"); pen.rect(112, 123, 176, 2, "desk2")
     pen.rect(118, 125, 5, 37, "desk2"); pen.rect(277, 125, 5, 37, "desk2")
     pen.rect(246, 125, 31, 22, "desk"); pen.rect(246, 135, 31, 1, "desk2"); pen.rect(259, 129, 5, 2, "amber"); pen.rect(259, 140, 5, 2, "amber")
-    # Screen
-    pen.rect(194, 108, 12, 8, "dark"); pen.rect(184, 115, 32, 3, "dark")
-    pen.box(148, 70, 104, 40, "dark"); pen.rect(151, 73, 98, 34, "screen")
-    pen.rect(151, 73, 22, 34, "desk2")
-    for y in (77, 81, 85, 91, 95):
-        pen.rect(154, y, 14 - y % 5, 1, "mid")
-    lines = random.Random(3)
-    for row in range(8):
-        x = 177 + lines.choice([0, 4, 8])
-        for _ in range(lines.randint(2, 4)):
-            w = lines.randint(4, 13)
-            if x + w < 247:
-                pen.rect(x, 76 + row * 4, w, 1, lines.choice(["code", "code", "code2", "code3", "pale"]))
-            x += w + 2
     # Mug and lamp
     pen.rect(231, 111, 8, 7, "pale"); pen.rect(239, 113, 2, 3, "pale"); pen.rect(231, 114, 8, 1, "amber")
     pen.rect(122, 115, 14, 3, "dark"); pen.rect(128, 94, 2, 21, "dark"); pen.rect(129, 92, 9, 2, "dark")
@@ -203,6 +189,26 @@ def room(name, colors):
             layer.oval(50 + step * 4, 38 + step * 3, 176 - step * 8, 132 - step * 6, (255, 150, 60, 5))
             glow.image.alpha_composite(layer.image)
         glow.save("glow-dark")
+
+
+def screen(name, colors):
+    """Apart from the room, so it can make way when the page moves in on it."""
+    pen = Pen((W, H), colors)
+    pen.rect(194, 108, 12, 8, "dark"); pen.rect(184, 115, 32, 3, "dark")
+    pen.box(148, 70, 104, 40, "dark"); pen.rect(151, 73, 98, 34, "screen")
+    pen.rect(151, 73, 22, 34, "desk2")
+    for y in (77, 81, 85, 91, 95):
+        pen.rect(154, y, 14 - y % 5, 1, "mid")
+    lines = random.Random(3)
+    for row in range(8):
+        x = 177 + lines.choice([0, 4, 8])
+        for _ in range(lines.randint(2, 4)):
+            w = lines.randint(4, 13)
+            if x + w < 247:
+                pen.rect(x, 76 + row * 4, w, 1, lines.choice(["code", "code", "code2", "code3", "pale"]))
+            x += w + 2
+    pen.image = pen.image.crop((148, 70, 252, 118))
+    pen.save(f"screen-{name}")
 
 
 def me(name, colors):
@@ -286,8 +292,33 @@ def cat(name, colors):
     sheet.save(f"{OUT}/cat-{name}.png", optimize=True)
 
 
+def pov(name, colors):
+    """The desk from my chair, in front of the screen: its stand, the keyboard, a mug and my hands."""
+    pen = Pen((250, 46), colors)
+    pen.rect(0, 4, 250, 42, "desk"); pen.rect(0, 4, 250, 1, "mid")
+    for x, y, w in ((46, 14, 20), (10, 38, 26), (186, 10, 26), (214, 34, 28)):
+        pen.rect(x, y, w, 1, "desk2")
+    pen.rect(116, 14, 18, 14, "dark"); pen.box(100, 26, 50, 4, "dark"); pen.rect(102, 26, 46, 1, "desk2")
+    # Keyboard
+    pen.box(86, 32, 78, 14, "dark"); pen.rect(87, 33, 76, 13, "desk2")
+    for row in range(3):
+        for key in range(14):
+            pen.rect(89 + key * 5 + row % 2, 34 + row * 4, 4, 3, "amber" if (row, key) == (0, 0) else "pale")
+    pen.box(174, 32, 11, 14, "pale"); pen.rect(179, 33, 1, 4, "trim")
+    # Mug with a cat on it
+    pen.box(16, 12, 17, 18, "pale"); pen.rect(33, 16, 4, 2, "pale"); pen.rect(35, 18, 2, 6, "pale"); pen.rect(33, 24, 4, 2, "pale"); pen.rect(18, 13, 13, 2, "cat2")
+    pen.rect(20, 19, 9, 6, "cat"); pen.rect(20, 17, 2, 2, "cat"); pen.rect(27, 17, 2, 2, "cat"); pen.rect(22, 21, 1, 2, "pupil"); pen.rect(26, 21, 1, 2, "pupil")
+    for sleeve, hand, thumb in ((90, 94, 105), (144, 142, 140)):
+        pen.box(sleeve, 43, 17, 3, "shirt"); pen.box(hand, 38, 14, 6, "skin"); pen.box(thumb, 41, 5, 3, "skin")
+        for finger in range(4):
+            pen.rect(hand + 1 + finger * 3, 36, 2, 3, "skin")
+    pen.save(f"pov-{name}")
+
+
 for theme, theme_colors in THEMES.items():
     outside(theme, theme_colors)
     room(theme, theme_colors)
+    screen(theme, theme_colors)
     me(theme, theme_colors)
     cat(theme, theme_colors)
+    pov(theme, theme_colors)

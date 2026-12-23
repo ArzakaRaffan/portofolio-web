@@ -58,18 +58,21 @@
 .me { left: calc(var(--u) * 164); top: calc(var(--u) * 86); width: calc(var(--u) * 72); height: calc(var(--u) * 78); animation: flip 2s steps(8) infinite; }
 .ball { left: calc(var(--u) * 348); top: calc(var(--u) * 95); width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #ffb454; animation: across 3.1s steps(24) infinite alternate, down 1.7s steps(9) infinite alternate; }
 .caret { left: calc(var(--u) * 177); top: calc(var(--u) * 103); width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #ffb454; animation: blink 1.2s steps(2, jump-none) infinite; }
+.display { left: calc(var(--u) * 148); top: calc(var(--u) * 70); width: calc(var(--u) * 104); height: calc(var(--u) * 48); }
 .glow { mix-blend-mode: screen; }
 .spot { position: absolute; }
+.computer { left: calc(var(--u) * 148); top: calc(var(--u) * 70); width: calc(var(--u) * 104); height: calc(var(--u) * 40); }
 .lamp { left: calc(var(--u) * 118); top: calc(var(--u) * 86); width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
 .pet { left: calc(var(--u) * 283); top: calc(var(--u) * 82); width: calc(var(--u) * 35); height: calc(var(--u) * 21); }
 .arcade { left: calc(var(--u) * 334); top: calc(var(--u) * 54); width: calc(var(--u) * 54); height: calc(var(--u) * 100); }
 .spot span { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 4px; padding: 3px 9px; border-radius: 5px; background: #1f2747; color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; transition: opacity 0.2s, translate 0.2s; }
 .spot:is(:hover, :focus-visible) span { opacity: 1; translate: -50% 0; }
 .startled ~ .pet span { opacity: 0 !important; transition: none; }
-.room[data-still="true"] i:not(.startled) { animation-play-state: paused; }
+.home[data-still="true"] i:not(.startled) { animation-play-state: paused; }
 
 /* Relative paths, so a redrawn picture gets a new name and no browser keeps the old one */
 .walls { background-image: url(../public/assets/room/room-light.png); } .outside { background-image: url(../public/assets/room/outside-light.png); }
+.display { background-image: url(../public/assets/room/screen-light.png); } [data-theme="dark"] .display { background-image: url(../public/assets/room/screen-dark.png); }
 .cloud { background-image: url(../public/assets/room/cloud-light.png); } .train { background-image: url(../public/assets/room/train-light.png); }
 .cat { background-image: url(../public/assets/room/cat-light.png); } .me { background-image: url(../public/assets/room/me-light.png); }
 [data-theme="dark"] .walls { background-image: url(../public/assets/room/room-dark.png); } [data-theme="dark"] .outside { background-image: url(../public/assets/room/outside-dark.png); }
@@ -95,7 +98,7 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .room:not([data-still="false"]) i:not(.startled) { animation-play-state: paused; }
+  .home:not([data-still="false"]) .scene i:not(.startled) { animation-play-state: paused; }
   .cat.startled { animation: startle 1.6s steps(4); }
   .strip { animation: none; }
   .outside { transform: none; }
