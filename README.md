@@ -1,6 +1,6 @@
 # Arzaka Portfolio
 
-Source of arzakaraffan.me. Next.js 14 (App Router) and Tailwind. No env vars needed. The games live in their own repo, `games`.
+Source of arzakaraffan.me. Next.js 14 (App Router) and Tailwind. The games live in their own repo, `games`.
 
 ```bash
 npm install
@@ -16,8 +16,19 @@ npm run dev
 | Project rows | `app/_components/Projects.jsx` |
 | The room drawing and its colors | `scripts/room.py`, writes to `public/assets/room/` |
 | What moves in the room, light and dark | `app/globals.css` |
+| Netflix lists and Spotify profile on the computer | `lib/desktop.js` |
 | Pixel icons | `lib/sprites.js` |
 | Link preview | `app/opengraph-image.png` |
+
+## Now playing
+
+`app/api/now-playing` reads the current song from Spotify. It needs `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN`, in `.env.local` here and in the Vercel project settings. Without them the window says Spotify is not answering.
+
+The refresh token comes from the script below and lasts six months. The Spotify app needs `http://127.0.0.1:8888/callback` as a redirect URI.
+
+```bash
+node --env-file=.env.local scripts/spotify-login.mjs
+```
 
 ## Adding a project
 

@@ -8,6 +8,7 @@ const pick = {
   Django: si.siDjango, "Spring Boot": si.siSpringboot, "Node.js": si.siNodedotjs, PostgreSQL: si.siPostgresql,
   Docker: si.siDocker, Kubernetes: si.siKubernetes, Git: si.siGit,
   Godot: si.siGodotengine, Aseprite: si.siAseprite, Figma: si.siFigma,
+  Spotify: si.siSpotify, Netflix: si.siNetflix,
 };
 const out = Object.fromEntries(Object.entries(pick).map(([k, i]) => [k, { hex: `#${i.hex}`, path: i.path }]));
 writeFileSync(
