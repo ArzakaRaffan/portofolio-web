@@ -11,13 +11,17 @@ npm run dev
 
 | Change | File |
 |---|---|
-| Projects, highlights, experience, toolkit, socials | `lib/data.js` |
-| Intro text | `app/_components/Hero.jsx` |
-| Colors (day and night), animations | `app/globals.css` |
-| Campus drawing | `app/_components/Campus.jsx` |
-| Small drawings in Experience | `app/_components/Drawings.jsx` |
+| Projects, awards, experience, toolkit, socials | `lib/data.js` |
+| Pixel drawings and their colors | `lib/sprites.js` |
+| How the pixels move | `app/_components/Stage.jsx` |
+| Intro text, scroll and hover logic | `app/_components/Portfolio.jsx` |
+| Section background colors | `tailwind.config.js` |
 | Link preview | `app/opengraph-image.png` |
+
+## Adding a project
+
+Add it to `projects` in `lib/data.js`. `figure` is the name of a sprite in `lib/sprites.js`, one per entry. `video` is optional.
 
 ## Motion
 
-All loops are CSS on SVG parts. Clicking the sun switches the page to night. The Pause button stops every loop, and `prefers-reduced-motion` turns them off.
+One canvas holds 1300 pixels that rebuild into the sprite of whatever is in the middle of the screen or under the cursor. The Pause button and `prefers-reduced-motion` show still sprites instead.
