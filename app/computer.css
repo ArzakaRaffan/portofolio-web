@@ -86,15 +86,20 @@ html:has(.pov[open]) { overflow: hidden; }
 .song h3 { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; } .song p { margin: 4px 0 12px; color: #a7a7a7; }
 .pill { display: inline-block; padding: 6px 14px; border-radius: 99px; background: #1ed760; font-weight: 600; color: #121212; }
 
-.top { margin: 28px 0 12px; font-size: 16px; font-weight: 700; }
-.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 16px 12px; }
-.covers a { display: block; } .covers a:hover b { color: #1ed760; }
-.covers img { width: 100%; aspect-ratio: 1; border-radius: 4px; background: #2b2b2b; transition: scale 0.2s; } .covers a:hover img { scale: 1.04; }
-.covers :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; } .covers b { margin-top: 6px; font-weight: 600; } .covers span { color: #a7a7a7; }
+.mix { display: flex; align-items: flex-end; gap: 16px; margin: 28px -20px 0; padding: 20px 20px 16px; background: linear-gradient(#2f3b6e, #121212); }
+.mosaic { display: grid; flex: none; width: 112px; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 4px; box-shadow: 0 4px 24px rgb(0 0 0 / 0.4); } .mosaic img { aspect-ratio: 1; }
+.mix h3 { margin: 2px 0 6px; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -0.04em; } .mix p { font-size: 13px; color: #c5c9d6; }
+.tracks { margin: 0 -8px; }
+.tracks a { display: grid; grid-template-columns: 24px 40px 1fr auto; align-items: center; gap: 12px; padding: 6px 8px; border-radius: 4px; font-size: 13px; color: #a7a7a7; font-variant-numeric: tabular-nums; }
+.tracks a:hover { background: #2a2a2a; }
+.tracks img { width: 40px; height: 40px; border-radius: 3px; background: #2b2b2b; }
+.tracks .number { text-align: right; } .tracks .bars { justify-self: end; margin: 0; }
+.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .name b { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 500; color: #fff; }
+[data-playing] :is(b, .bars) { color: #1ed760; }
 
-/* Posters and covers come in one after the other, along the row */
-.covers li, .shelf li { animation: rise 0.35s backwards; }
-:is(.covers, .shelf) li:nth-child(5n + 2) { animation-delay: 0.05s; } :is(.covers, .shelf) li:nth-child(5n + 3) { animation-delay: 0.1s; } :is(.covers, .shelf) li:nth-child(5n + 4) { animation-delay: 0.15s; } :is(.covers, .shelf) li:nth-child(5n) { animation-delay: 0.2s; }
+/* Posters come in one after the other, along the row */
+.shelf li { animation: rise 0.35s backwards; }
+.shelf li:nth-child(5n + 2) { animation-delay: 0.05s; } .shelf li:nth-child(5n + 3) { animation-delay: 0.1s; } .shelf li:nth-child(5n + 4) { animation-delay: 0.15s; } .shelf li:nth-child(5n) { animation-delay: 0.2s; }
 
 .netflix .content { padding: 0 0 16px; }
 .shelf { margin-top: 16px; }
@@ -160,6 +165,6 @@ html:has(.pov[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .boot .bar span { animation: load 0.6s steps(1) both; }
-  .desktop, .start, .song, .covers li, .shelf li, .stroll, .bars i, .page, .boot .catmark { animation: none; }
+  .desktop, .start, .song, .shelf li, .stroll, .bars i, .page, .boot .catmark { animation: none; }
   .window { transition: none; }
 }

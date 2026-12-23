@@ -5,6 +5,38 @@ import { projects } from "@/lib/data";
 import { notes, recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
 import { topSongs } from "@/lib/songs";
 
+const picture = (cover) => `https://i.scdn.co/image/${cover}`;
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+const minutes = Math.round(topSongs.reduce((sum, { seconds }) => sum + seconds, 0) / 60);
+const Bars = () => <span className="bars" aria-hidden="true"><i /><i /><i /></span>;
+
+/** My top songs as a playlist. The row of the song I am playing is green. */
+function Playlist({ playing }) {
+  return (
+    <>
+      <div className="mix">
+        <div className="mosaic" aria-hidden="true">{topSongs.slice(0, 4).map(({ id, cover }) => <img key={id} src={picture(cover)} alt="" />)}</div>
+        <div><p>Playlist</p><h3>My top songs of all time</h3><p>{spotifyProfile.name}, {topSongs.length} songs, {Math.floor(minutes / 60)} hr {minutes % 60} min</p></div>
+      </div>
+      <ol className="tracks">
+        {topSongs.map(({ title, artist, id, cover, seconds }, i) => {
+          const url = `https://open.spotify.com/track/${id}`;
+          return (
+            <li key={id} data-playing={url === playing || undefined}>
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {url === playing ? <Bars /> : <span className="number">{i + 1}</span>}
+                <img src={picture(cover)} alt="" loading="lazy" />
+                <span className="name"><b>{title}</b>{artist}</span>
+                <span>{clock(seconds)}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+}
+
 export function Spotify() {
   // undefined while loading, null when there is none
   const [song, setSong] = useState();
@@ -28,24 +60,14 @@ export function Spotify() {
         <img src={spotifyProfile.picture} alt="" />
         <span>Profile<b>{spotifyProfile.name}</b></span>
       </a>
-      <p className="label">{song && !song.playing ? "Last played" : "Now playing"}{song?.playing && !failed && <span className="bars" aria-hidden="true"><i /><i /><i /></span>}</p>
+      <p className="label">{song && !song.playing ? "Last played" : "Now playing"}{song?.playing && !failed && <Bars />}</p>
       {song && !failed ? (
         <div key={song.url} className="song">
           <a href={song.url} target="_blank" rel="noopener noreferrer"><img src={song.cover} alt={`Cover of ${song.title}`} /></a>
           <div><h3>{song.title}</h3><p>{song.artist}</p><Out href={song.url} className="pill">Play on Spotify</Out></div>
         </div>
       ) : <p className="none" role="status">{message}</p>}
-      <h3 className="top">My top songs of all time</h3>
-      <ul className="covers">
-        {topSongs.map(({ title, artist, id, cover }) => (
-          <li key={id}>
-            <a href={`https://open.spotify.com/track/${id}`} target="_blank" rel="noopener noreferrer" title={`${title}, ${artist}`}>
-              <img src={`https://i.scdn.co/image/${cover}`} alt="" loading="lazy" />
-              <b>{title}</b><span>{artist}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Playlist playing={song?.playing && !failed ? song.url : null} />
     </>
   );
 }
