@@ -12,7 +12,8 @@ const WALK_FRAMES = 8; // the first half of the walker sprite, the rest is stand
 const STEP_CELLS = 3; // how far a foot slides per frame in the drawing, so it grips the ground
 const MAX_STEPS = 20; // step frames per second, past this the legs turn into a blur
 const RUSH = 700; // px per second, above this the walker passes stops without opening them
-const KEY_SPEED = 620; // px per second while an arrow key is held
+const KEYS = { ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 };
+const KEY_SPEED = 620; // px per second while one of those is held
 // The camera is on a critically damped spring: it eases in, eases out and never overshoots.
 const PULL = 70;
 const DRAG = 2 * Math.sqrt(PULL);
@@ -103,24 +104,26 @@ export function World() {
     };
 
     const press = (e) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      const step = KEYS[e.code];
       if (!step || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
       e.preventDefault();
       held = step;
       wake();
     };
     const release = () => { held = 0; };
+    // Letting go of the old direction must not stop the new one.
+    const lift = (e) => { if (KEYS[e.code] === held) release(); };
 
     place();
     addEventListener("scroll", wake, { passive: true });
     addEventListener("keydown", press);
-    addEventListener("keyup", release);
+    addEventListener("keyup", lift);
     addEventListener("blur", release);
     return () => {
       cancelAnimationFrame(id);
       removeEventListener("scroll", wake);
       removeEventListener("keydown", press);
-      removeEventListener("keyup", release);
+      removeEventListener("keyup", lift);
       removeEventListener("blur", release);
     };
   }, [road, calm]);
@@ -171,7 +174,7 @@ export function World() {
             <li data-stop="hello" className="hello">
               <h1>Arzaka builds websites and small worlds.</h1>
               <p>Computer Science student at Universitas Indonesia, now automating commercial property claims at Asuransi Astra.</p>
-              <p className="hint"><span className="for-mouse">Scroll or hold the right arrow key to walk.</span><span className="for-touch">Swipe to walk.</span></p>
+              <p className="hint"><span className="for-mouse">Scroll to walk, or hold A / D or the arrow keys.</span><span className="for-touch">Swipe to walk.</span></p>
             </li>
             <Stops near={near} onOpen={setProject} />
           </ul>
