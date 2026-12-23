@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Out } from "./ui";
-import { lastWatched, shelves, spotifyProfile } from "@/lib/desktop";
+import { recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
 
 export function Spotify() {
   // undefined while loading, null when nothing is on
@@ -33,24 +33,30 @@ export function Spotify() {
   );
 }
 
+const Poster = ({ title, year, poster, url }) => (
+  <a href={url} target="_blank" rel="noopener noreferrer" title={`${title} (${year})`}><img src={`/assets/posters/${poster}.webp`} alt={`${title} (${year})`} /></a>
+);
+
 export function Netflix() {
   return (
     <>
       <div className="shelf">
         <h3>Recently watched</h3>
-        <a href={lastWatched.url} target="_blank" rel="noopener noreferrer" className="wide"><img src={`/assets/posters/${lastWatched.poster}.webp`} alt={`${lastWatched.title} (${lastWatched.year})`} /></a>
+        <ul>{recentlyWatched.map((entry) => <li key={entry.title} className={entry.wide ? "wide" : "tall"}><Poster {...entry} /></li>)}</ul>
       </div>
       {shelves.map(({ heading, titles }) => (
         <div key={heading} className="shelf">
           <h3>{heading}</h3>
-          <ul>
-            {titles.map(({ title, year, poster, url }) => (
-              <li key={title}><a href={url} target="_blank" rel="noopener noreferrer" title={`${title} (${year})`}><img src={`/assets/posters/${poster}.webp`} alt={`${title} (${year})`} /></a></li>
-            ))}
-          </ul>
+          <ul>{titles.map((entry) => <li key={entry.title}><Poster {...entry} /></li>)}</ul>
         </div>
       ))}
-      <p className="credit">Posters from <Out href="https://letterboxd.com/arzakaraffan/">Letterboxd</Out> and <Out href="https://www.tvmaze.com">TVmaze</Out></p>
+      <div className="shelf">
+        <h3>Movies I have watched</h3>
+        <ul className="watched">
+          {watched.map((title, i) => <li key={title}><i role="img" aria-label={title} title={title} style={{ backgroundPosition: `${(i % 12) / 11 * 100}% ${Math.floor(i / 12) * 50}%` }} /></li>)}
+        </ul>
+      </div>
+      <p className="credit">Posters from <Out href="https://letterboxd.com/arzakaraffan/">Letterboxd</Out>, <Out href="https://www.tvmaze.com">TVmaze</Out> and <Out href="https://en.wikipedia.org/wiki/Clayface_(film)">Wikipedia</Out></p>
     </>
   );
 }

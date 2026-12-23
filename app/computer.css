@@ -73,12 +73,16 @@ html:has(.pov[open]) { overflow: hidden; }
 .shelf ul { display: flex; gap: 8px; overflow-x: auto; padding: 0 20px 4px; scrollbar-width: none; }
 .shelf li { flex: 1 0 88px; }
 .shelf img { width: 100%; aspect-ratio: 2 / 3; border-radius: 4px; object-fit: cover; }
-.shelf .wide { display: block; padding: 0 20px; } .shelf .wide img { aspect-ratio: 2 / 1; object-position: top; }
+/* Growing by their own proportions gives both the same height */
+.shelf .tall { flex: 0.6667 1 0; } .shelf .wide { flex: 1.7778 1 0; } .shelf .wide img { aspect-ratio: 16 / 9; }
+.shelf .watched { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+.watched i { display: block; aspect-ratio: 2 / 3; border-radius: 3px; background: url(../public/assets/posters/watched.webp) 0 0 / 1200% 300%; }
 .shelf a:hover img { outline: 2px solid #fff; outline-offset: -2px; }
 .credit { margin-top: 16px; padding: 0 20px; font-size: 12px; color: #a7a7a7; } .credit a { text-decoration: underline; text-underline-offset: 3px; }
 
 @container (max-width: 520px) {
   .taskbar { justify-content: flex-start; padding-left: 6px; }
+  .shelf .watched { grid-template-columns: repeat(6, 1fr); }
   .window.spotify, .window.netflix { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
 }
 @media (max-width: 639px) {
