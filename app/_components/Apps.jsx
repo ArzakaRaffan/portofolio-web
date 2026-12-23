@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Out } from "./ui";
-import { recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
+import { Sprite } from "./Sprite";
+import { Out, track } from "./ui";
+import { projects } from "@/lib/data";
+import { notes, recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
 import { topSongs } from "@/lib/songs";
 
 export function Spotify() {
@@ -72,6 +74,48 @@ export function Netflix() {
         </ul>
       </div>
       <p className="credit">Posters from <Out href="https://letterboxd.com/arzakaraffan/">Letterboxd</Out>, <Out href="https://www.tvmaze.com">TVmaze</Out> and <Out href="https://en.wikipedia.org/wiki/Clayface_(film)">Wikipedia</Out></p>
+    </>
+  );
+}
+
+/** A folder with one icon per project. Opening one shows it in the same window. */
+export function Projects() {
+  const [title, setTitle] = useState(null);
+  const project = projects.find((p) => p.title === title);
+
+  if (!project) return (
+    <ul className="files">
+      {projects.map((p) => (
+        <li key={p.title}><button type="button" onClick={() => setTitle(p.title)} {...track("Open project", p.title)}><Sprite name={p.figure} />{p.title}</button></li>
+      ))}
+    </ul>
+  );
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    <>
+      <button type="button" className="up" onClick={() => setTitle(null)}>All projects</button>
+      {project.video
+        ? <video src={project.video} poster={project.img} autoPlay={!still} controls={still} muted loop playsInline aria-label={`${project.title} preview`} />
+        : <img src={project.img} alt={`${project.title} screenshot`} />}
+      <h3>{project.title}</h3>
+      <p>{project.desc}</p>
+      <p className="facts">{project.year}, {project.solo ? "solo project" : "team project"}, {project.stack}</p>
+      <Out href={project.url} className="visit" {...track("Visit project", project.title)}>Visit {project.title}</Out>
+    </>
+  );
+}
+
+export function Notes() {
+  const [open, setOpen] = useState(0);
+  return (
+    <>
+      <ul className="pages">
+        {notes.map(({ heading }, i) => <li key={heading}><button type="button" aria-pressed={i === open} onClick={() => setOpen(i)}>{heading}</button></li>)}
+      </ul>
+      <div key={open} className="page">
+        <h3>{notes[open].heading}</h3>
+        {notes[open].lines.map((line) => <p key={line}>{line}</p>)}
+      </div>
     </>
   );
 }

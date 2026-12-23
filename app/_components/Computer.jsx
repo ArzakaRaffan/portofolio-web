@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Netflix, Spotify } from "./Apps";
+import { Netflix, Notes, Projects, Spotify } from "./Apps";
+import { Fishing } from "./Fishing";
 import { View } from "./View";
 import { track } from "./ui";
+import { drawings } from "@/lib/desktop";
 import { logos } from "@/lib/logos";
 import "../computer.css";
 
-const APPS = { Spotify, Netflix };
+const APPS = { Spotify, Netflix, Projects, Fishing, Notes };
+const ICONS = { ...logos, ...drawings };
 
 const CatMark = () => (
   <svg viewBox="0 0 12 10" className="catmark" aria-hidden="true">
@@ -14,7 +17,7 @@ const CatMark = () => (
 );
 
 const Logo = ({ app }) => (
-  <svg viewBox="0 0 24 24" className="logo" fill={logos[app].hex} aria-hidden="true"><path d={logos[app].path} /></svg>
+  <svg viewBox="0 0 24 24" className="logo" fill={ICONS[app].hex} aria-hidden="true"><path d={ICONS[app].path} /></svg>
 );
 
 function Clock() {
