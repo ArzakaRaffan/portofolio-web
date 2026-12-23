@@ -1,32 +1,46 @@
 export const dynamic = "force-dynamic";
 
-const LISTENBRAINZ = "https://api.listenbrainz.org/1/user/arzakaraffan";
+const { SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN } = process.env;
 
-async function read(url) {
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`${new URL(url).host} answered ${res.status}`);
-  // ListenBrainz checks for bots with a web page when it is asked too often
-  if (!res.headers.get("content-type").includes("json")) throw new Error(`${new URL(url).host} sent a page instead of data`);
-  return res.json();
+async function login() {
+  const res = await fetch("https://accounts.spotify.com/api/token", {
+    method: "POST",
+    headers: { Authorization: `Basic ${Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64")}` },
+    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: SPOTIFY_REFRESH_TOKEN }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Spotify login failed: ${res.status} ${(await res.json()).error}`);
+  return (await res.json()).access_token;
 }
 
-/** The song I am playing or else the last one, or null. ListenBrainz follows my Spotify, and Spotify gives the cover to anybody. */
+/** The song I am playing or else the last one, or null. */
 async function latestSong() {
-  const now = await read(`${LISTENBRAINZ}/playing-now`);
-  const playing = now.payload.listens.length > 0;
-  const { payload } = playing ? now : await read(`${LISTENBRAINZ}/listens?count=1`);
-  const listen = payload.listens[0];
-  if (!listen) return null;
-  const { track_name, artist_name, additional_info } = listen.track_metadata;
-  const url = additional_info.origin_url;
-  const { thumbnail_url } = await read(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
-  return { title: track_name, artist: artist_name, cover: thumbnail_url, url, playing };
+  const token = await login();
+  const player = async (path) => {
+    const res = await fetch(`https://api.spotify.com/v1/me/player/${path}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    if (!res.ok) throw new Error(`Spotify player failed: ${res.status}`);
+    // 204 when Spotify is not open anywhere
+    return res.status === 204 ? null : res.json();
+  };
+
+  const now = await player("currently-playing");
+  // Podcasts and ads are not songs, and files from my own disk have no page on Spotify to link to
+  const playing = Boolean(now?.is_playing && now.currently_playing_type === "track" && !now.item.is_local);
+  const track = playing ? now.item : (await player("recently-played?limit=1")).items[0]?.track;
+  if (!track) return null;
+  return {
+    title: track.name,
+    artist: track.artists.map((artist) => artist.name).join(", "),
+    cover: track.album.images[0].url,
+    url: track.external_urls.spotify,
+    playing,
+  };
 }
 
 export async function GET() {
   try {
-    // ListenBrainz can take seconds. Vercel keeps one copy for 30 seconds, and for another minute hands it out while it gets the next.
-    return Response.json({ song: await latestSong() }, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
+    // Vercel answers everybody from one copy for 15 seconds, so visitors do not use up my Spotify quota
+    return Response.json({ song: await latestSong() }, { headers: { "Cache-Control": "public, s-maxage=15" } });
   } catch (error) {
     console.error(error.message);
     // Not 502: Cloudflare swaps the body of those for its own page and hides the reason
