@@ -1,29 +1,29 @@
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
-import { Providers } from "./_components/Providers";
 import "./globals.css";
 import { profile } from "@/lib/data";
 
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
+
 export const metadata = {
   metadataBase: new URL(profile.site),
-  title: "Arzaka Raffan Mawardi · Web & game developer",
+  title: "Arzaka Raffan Mawardi, web and game developer",
   description: "Web and game developer. Computer Science at Universitas Indonesia. Websites for real users, games that win jams.",
   openGraph: {
     title: "Arzaka Raffan Mawardi",
-    description: "Web & game developer · Fasilkom UI",
+    description: "Web and game developer, Fasilkom UI",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport = { themeColor: "#F2F1EC" };
+export const viewport = { themeColor: "#FFFFFF" };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" className={jakarta.variable}>
       <body>
-        <Providers>{children}</Providers>
+        {children}
         {/* Umami: page views + clicks on elements with data-umami-event (projects, CV). Counts the live domain only, not localhost. */}
         <Script
           src="https://cloud.umami.is/script.js"

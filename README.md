@@ -1,6 +1,6 @@
-# Arzaka Portfolio · v2 "Blueprint"
+# Arzaka Portfolio
 
-Next.js 14 (App Router) + Tailwind + framer-motion + Lenis. No env vars needed.
+Next.js 14 (App Router) and Tailwind. No env vars needed.
 
 ```bash
 npm install
@@ -9,17 +9,15 @@ npm run dev
 
 ## Where things live
 
-| Change… | File |
+| Change | File |
 |---|---|
-| Projects, highlights, experience, bio, socials, games link | `lib/data.js` |
-| Colors, fonts | `tailwind.config.js` |
-| Motion primitives (Scramble, SplitReveal, Reveal, Magnetic, Clock) | `app/_components/ui.jsx` |
-| Sections | `app/_components/*.jsx` |
+| Projects, highlights, experience, toolkit, socials | `lib/data.js` |
+| Intro text | `app/_components/Hero.jsx` |
+| Colors (day and night), animations | `app/globals.css` |
+| Campus drawing | `app/_components/Campus.jsx` |
+| Small drawings in Experience | `app/_components/Drawings.jsx` |
+| Link preview | `app/opengraph-image.png` |
 
-## Motion rules
+## Motion
 
-- Enter with expo-out (`EASE`), exit faster with expo-in (`EASE_IN`).
-- Split/scramble only on short headlines and labels.
-- Animate `transform`, `opacity`, `clip-path` only.
-- `prefers-reduced-motion`: no smooth scroll, static ASCII field, instant reveals.
-- Hover-only features have touch fallbacks (work thumbnails show inline on mobile).
+All loops are CSS on SVG parts. Clicking the sun switches the page to night. The Pause button stops every loop, and `prefers-reduced-motion` turns them off.

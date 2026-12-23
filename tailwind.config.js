@@ -1,27 +1,18 @@
 /** @type {import('tailwindcss').Config} */
+const tokens = [
+  "paper", "ink", "ink-2", "line", "mist", "leaf", "bus", "brick",
+  "sky", "haze", "cloud", "mount", "far", "mid", "near", "deep",
+  "stone", "shade", "pane", "road", "lake", "glint",
+];
+
 module.exports = {
   content: ["./app/**/*.{js,jsx}"],
   theme: {
     extend: {
-      colors: {
-        paper: "#F2F1EC",
-        tile: "#E8E6DF",
-        ink: "#0E0E0E",
-        "ink-2": "#4F4D48",
-        "ink-3": "#8A877F",
-        line: "rgba(14,14,14,0.12)",
-        "line-inv": "rgba(242,241,236,0.14)",
-        accent: "#FF4D00",
-      },
-      fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
-      },
-      maxWidth: { frame: "1360px" },
-      transitionTimingFunction: {
-        out: "cubic-bezier(0.16, 1, 0.3, 1)",
-        in: "cubic-bezier(0.7, 0, 0.84, 0)",
-      },
+      // Values live in globals.css so the night toggle can swap them.
+      colors: Object.fromEntries(tokens.map((name) => [name, `var(--${name})`])),
+      fontFamily: { sans: ["var(--font-jakarta)", "system-ui", "sans-serif"] },
+      maxWidth: { frame: "880px" },
     },
   },
   plugins: [],
