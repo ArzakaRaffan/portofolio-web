@@ -21,7 +21,7 @@
   --px: 4px; --front: 100px; --land: 21svh; --stop: min(280px, calc(100vw - var(--front) - 14px)); --gap: 60px;
 }
 @media (min-width: 768px) { :root { --px: 5px; --front: 34vw; --land: 24svh; --stop: 310px; --gap: 90px; } }
-@media (min-width: 768px) and (max-height: 760px) { :root { --px: 4px; --land: 17svh; } }
+@media (min-width: 768px) and (max-height: 840px) { :root { --px: 4px; --land: 17svh; } }
 @media (max-width: 767px) and (max-height: 600px) { :root { --px: 3px; --front: 78px; --land: 15svh; } }
 @media (max-height: 560px) and (orientation: landscape) { :root { --px: 3px; --front: 26vw; --land: 16svh; --stop: 380px; } }
 
@@ -104,7 +104,7 @@ button.thing:hover { transform: translateY(calc(var(--px) * -2)); }
 .face { --px: 1px; }
 
 @media (max-width: 767px) { .sun, .moon { scale: 0.7; } }
-@media (min-width: 768px) and (max-height: 760px) { .hello h1 { font-size: 8svh; } }
+@media (min-width: 768px) and (max-height: 840px) { .hello h1 { font-size: 8svh; } }
 @media (max-height: 560px) and (orientation: landscape) {
   .hello { padding: 58px 18px 0 calc(var(--front) + 12px); }
   .hello h1 { font-size: 34px; }
