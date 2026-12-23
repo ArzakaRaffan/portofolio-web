@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Netflix, Spotify } from "./Apps";
+import { Netflix, Notes, Projects, Spotify } from "./Apps";
+import { Fishing } from "./Fishing";
 import { View } from "./View";
 import { track } from "./ui";
+import { drawings } from "@/lib/desktop";
 import { logos } from "@/lib/logos";
 import "../computer.css";
 
-const APPS = { Spotify, Netflix };
+const APPS = { Spotify, Netflix, Projects, Fishing, Notes };
+const ICONS = { ...logos, ...drawings };
 
 const CatMark = () => (
   <svg viewBox="0 0 12 10" className="catmark" aria-hidden="true">
@@ -14,7 +17,7 @@ const CatMark = () => (
 );
 
 const Logo = ({ app }) => (
-  <svg viewBox="0 0 24 24" className="logo" fill={logos[app].hex} aria-hidden="true"><path d={logos[app].path} /></svg>
+  <svg viewBox="0 0 24 24" className="logo" fill={ICONS[app].hex} aria-hidden="true"><path d={ICONS[app].path} /></svg>
 );
 
 function Clock() {
@@ -53,12 +56,17 @@ function Window({ app, order, hidden, onFront, onHide, onClose }) {
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
+  const close = () => {
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 140;
+    ref.current.animate({ opacity: 0, scale: 0.95 }, { duration, fill: "forwards" }).onfinish = onClose;
+  };
+
   return (
     <section ref={ref} aria-label={app} hidden={hidden} onPointerDown={onFront} className={`window ${app.toLowerCase()}`} style={{ ...at, zIndex: order + 1 }}>
       <header onPointerDown={hold} onPointerMove={drag} onLostPointerCapture={() => { grab.current = null; }}>
         <Logo app={app} /><h2>{app}</h2>
         <button type="button" onClick={onHide} aria-label={`Minimize ${app}`}><svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg></button>
-        <button type="button" onClick={onClose} aria-label={`Close ${app}`} className="close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" /></svg></button>
+        <button type="button" onClick={close} aria-label={`Close ${app}`} className="close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" /></svg></button>
       </header>
       <div className="content"><Content /></div>
     </section>
@@ -88,6 +96,7 @@ function Desktop({ onLeave }) {
             <li key={app}><button type="button" onClick={() => show(app)} {...track("Open app", app)}><Logo app={app} /><span>{app}</span></button></li>
           ))}
         </ul>
+        <i className="stroll" />
         {/* Fixed order, so bringing one forward does not rebuild it */}
         {Object.keys(APPS).filter((app) => open.includes(app)).map((app) => (
           <Window key={app} app={app} order={open.indexOf(app)} hidden={hidden.includes(app)} onFront={() => app !== front && show(app)} onHide={() => hide(app)} onClose={() => close(app)} />

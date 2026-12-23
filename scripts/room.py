@@ -315,6 +315,32 @@ def pov(name, colors):
     pen.save(f"pov-{name}")
 
 
+def stroll(colors):
+    """The cat on the taskbar, facing right: four steps, then sitting with the tail down and up."""
+    sheet = Image.new("RGBA", (26 * 4, 16 * 3))
+    for step in range(4):
+        pen = Pen((26, 16), colors)
+        sway, bob = (0, 1, 0, -1)[step], step % 2
+        pen.rect(3, 4 + bob, 2, 4, "cat"); pen.rect(2 + (sway > 0), 1 + bob, 2, 4, "cat")
+        pen.rect(4, 6 + bob, 15, 6, "cat")
+        for x in (7, 10, 13):
+            pen.rect(x, 6 + bob, 1, 3, "cat2")
+        for x, move in ((5, sway), (8, -sway), (14, sway), (17, -sway)):
+            pen.rect(x + move, 11, 2, 5 - (move > 0), "cat" if move >= 0 else "cat2")
+        pen.rect(16, 2, 9, 7, "cat"); pen.rect(16, 0, 2, 2, "cat"); pen.rect(23, 0, 2, 2, "cat")
+        pen.rect(19, 4, 1, 2, "pupil"); pen.rect(23, 4, 1, 2, "pupil"); pen.rect(21, 6, 1, 1, "cat2")
+        sheet.paste(pen.image, (step * 26, 0))
+    for row, tail in ((1, 13), (2, 9)):
+        pen = Pen((26, 16), colors)
+        pen.rect(4, 14, 5, 2, "cat"); pen.rect(3, tail, 2, 15 - tail, "cat")
+        pen.rect(8, 10, 10, 6, "cat"); pen.rect(10, 7, 8, 4, "cat"); pen.rect(10, 9, 1, 3, "cat2"); pen.rect(12, 8, 1, 3, "cat2"); pen.rect(14, 13, 1, 3, "cat2")
+        pen.rect(12, 2, 9, 7, "cat"); pen.rect(12, 0, 2, 2, "cat"); pen.rect(19, 0, 2, 2, "cat")
+        pen.rect(15, 4, 1, 2, "pupil"); pen.rect(19, 4, 1, 2, "pupil"); pen.rect(17, 6, 1, 1, "cat2")
+        for frame in range(4):
+            sheet.paste(pen.image, (frame * 26, row * 16))
+    sheet.save(f"{OUT}/stroll.png", optimize=True)
+
+
 for theme, theme_colors in THEMES.items():
     outside(theme, theme_colors)
     room(theme, theme_colors)
@@ -322,3 +348,4 @@ for theme, theme_colors in THEMES.items():
     me(theme, theme_colors)
     cat(theme, theme_colors)
     pov(theme, theme_colors)
+stroll(THEMES["light"])

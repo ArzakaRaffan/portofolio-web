@@ -16,13 +16,15 @@ npm run dev
 | Project rows | `app/_components/Projects.jsx` |
 | The room drawing and its colors | `scripts/room.py`, writes to `public/assets/room/` |
 | What moves in the room, light and dark | `app/globals.css` |
-| Netflix lists and Spotify profile on the computer | `lib/desktop.js` |
+| Netflix lists, Spotify profile and notes on the computer | `lib/desktop.js` |
+| Fishing game on the computer | `app/_components/Fishing.jsx` |
+| Top songs on the computer | `lib/songs.js` |
 | Pixel icons | `lib/sprites.js` |
 | Link preview | `app/opengraph-image.png` |
 
 ## Now playing
 
-`app/api/now-playing` reads the current song from ListenBrainz, which follows my Spotify account, and the cover from Spotify's public embed data. No keys are needed. If songs stop showing up, reconnect Spotify at https://listenbrainz.org/settings/music-services/details/.
+`app/api/now-playing` reads the current song, or the last one, from ListenBrainz, which follows my Spotify account, and the cover from Spotify's public embed data. No keys are needed. If songs stop showing up, reconnect Spotify at https://listenbrainz.org/settings/music-services/details/.
 
 ## Adding a project
 
