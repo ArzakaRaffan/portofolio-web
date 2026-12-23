@@ -7,6 +7,7 @@ module.exports = {
         paper: "var(--paper)",
         ink: "var(--ink)",
         soft: "var(--soft)",
+        line: "var(--line)",
       },
       fontFamily: { sans: ["var(--font-jakarta)", "system-ui", "sans-serif"] },
     },

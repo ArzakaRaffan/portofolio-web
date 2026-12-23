@@ -1,20 +1,20 @@
 "use client";
 
-const MOON = "M4 0h4v1h-2v1h-1v1h-1v4h1v1h1v1h2v1h-4v-1h-2v-1h-1v-1h-1v-4h1v-1h1v-1h2z";
-const SUN = "M3 3h4v4h-4zM4 0h2v2h-2zM4 8h2v2h-2zM0 4h2v2h-2zM8 4h2v2h-2zM1 1h1v1h-1zM8 1h1v1h-1zM1 8h1v1h-1zM8 8h1v1h-1z";
+// layout.jsx sets the first value, globals.css does the coloring.
+export const flipTheme = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  const apply = () => { document.documentElement.dataset.theme = next; };
+  localStorage.setItem("theme", next);
+  // Browsers with view transitions fade between the two, the others switch at once
+  if (document.startViewTransition) document.startViewTransition(apply); else apply();
+};
 
-/** Light and dark switch. layout.jsx sets the first value, globals.css does the coloring. */
 export function DayNight() {
-  const flip = () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("theme", next);
-  };
   return (
-    <button type="button" onClick={flip} aria-label="Switch between light and dark mode" className="day-night">
-      <svg viewBox="0 0 10 10" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
-        <path className="to-dark" d={MOON} />
-        <path className="to-light" d={SUN} />
+    <button type="button" onClick={flipTheme} aria-label="Switch between light and dark mode" className="-m-2 block p-2">
+      <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor" />
       </svg>
     </button>
   );

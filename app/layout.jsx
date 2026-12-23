@@ -8,7 +8,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 export const metadata = {
   metadataBase: new URL(profile.site),
   title: "Arzaka Raffan Mawardi, web and game developer",
-  description: "Web and game developer. Computer Science at Universitas Indonesia. Websites for real users, games that win jams.",
+  description: "Web and game developer. Computer Science at Universitas Indonesia. Web products from first sketch to production.",
   openGraph: {
     title: "Arzaka Raffan Mawardi",
     description: "Web and game developer, Fasilkom UI",
@@ -17,7 +17,7 @@ export const metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport = { themeColor: "#DCEFFF" };
+export const viewport = { themeColor: "#FFFFFF" };
 
 // Runs before the first paint, so the page never flashes in the wrong mode.
 const pickTheme = `document.documentElement.dataset.theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")`;

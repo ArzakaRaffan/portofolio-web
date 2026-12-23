@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { GRID, palette, sprites } from "@/lib/sprites";
 
-/** Draws every frame of a sprite side by side. globals.css slides the strip to play it. */
+/** Draws every frame of a sprite side by side. It plays while its row is hovered or open, see globals.css. */
 export function Sprite({ name, className = "" }) {
   const ref = useRef(null);
   const count = sprites[name].length;
