@@ -86,7 +86,7 @@ html:has(.pov[open]) { overflow: hidden; }
 .song h3 { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; } .song p { margin: 4px 0 12px; color: #a7a7a7; }
 .pill { display: inline-block; padding: 6px 14px; border-radius: 99px; background: #1ed760; font-weight: 600; color: #121212; }
 
-.mixes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 28px; }
+.mixes { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 28px; }
 .mixes button { display: flex; width: 100%; height: 100%; align-items: center; gap: 10px; overflow: hidden; border-radius: 4px; background: #242424; font-size: 13px; font-weight: 600; line-height: 1.25; text-align: left; }
 .mixes button:hover { background: #333; } .mixes button[aria-pressed="true"] { background: #2f3b6e; }
 .mixes .mosaic { width: 52px; border-radius: 0; box-shadow: none; }
@@ -148,6 +148,7 @@ html:has(.pov[open]) { overflow: hidden; }
 @container (max-width: 520px) {
   .taskbar { justify-content: flex-start; padding-left: 6px; }
   .shelf .watched { grid-template-columns: repeat(6, 1fr); }
+  .mixes { grid-template-columns: 1fr 1fr; } .mixes button { gap: 8px; font-size: 12px; } .mixes .mosaic { width: 44px; }
   .window[aria-label] { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
   .window .content { flex: 1; }
 }
