@@ -1,31 +1,53 @@
-// Gets the refresh token behind "Now playing". Spotify ends it after six months, then run this again.
-// Run: node --env-file=.env.local scripts/spotify-login.mjs
+// Connects "Now playing" to my Spotify: log in, store the keys in Vercel, redeploy.
+// Spotify ends the login after six months, then run this again: node scripts/spotify-login.mjs
+import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+import { createInterface } from "node:readline/promises";
 
-const { SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET } = process.env;
-if (!SPOTIFY_CLIENT_ID || !SPOTIFY_CLIENT_SECRET) throw new Error("Put SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in .env.local");
+const REDIRECT_URI = "http://127.0.0.1:8888/callback";
+const VERCEL = "npx --yes vercel@69";
+const TEAM = "--scope arzakaraffans-projects";
 
-const redirect_uri = "http://127.0.0.1:8888/callback";
-const state = randomUUID();
+const terminal = createInterface({ input: process.stdin, output: process.stdout });
+const clientId = (await terminal.question("Spotify Client ID: ")).trim();
+const clientSecret = (await terminal.question("Spotify Client secret: ")).trim();
+terminal.close();
 
-const server = createServer(async (req, res) => {
-  const { pathname, searchParams } = new URL(req.url, redirect_uri);
-  if (pathname !== "/callback") return res.writeHead(404).end();
-  if (searchParams.get("state") !== state || !searchParams.get("code")) return res.writeHead(400).end("Login was not completed. Open the link from the terminal again.");
-
-  const answer = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: { Authorization: `Basic ${Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64")}` },
-    body: new URLSearchParams({ grant_type: "authorization_code", code: searchParams.get("code"), redirect_uri }),
+/** Waits for Spotify to send the browser back here with a code. */
+function login() {
+  const state = randomUUID();
+  const query = new URLSearchParams({ client_id: clientId, response_type: "code", redirect_uri: REDIRECT_URI, state, scope: "user-read-currently-playing" });
+  return new Promise((resolve, reject) => {
+    const server = createServer((req, res) => {
+      const { pathname, searchParams } = new URL(req.url, REDIRECT_URI);
+      if (pathname !== "/callback") return res.writeHead(404).end();
+      if (searchParams.get("state") !== state) return res.writeHead(400).end("This link is old. Open the one in the terminal.");
+      res.writeHead(200, { Connection: "close" }).end("Back to the terminal.");
+      server.close();
+      if (searchParams.get("code")) resolve(searchParams.get("code"));
+      else reject(new Error(`Spotify said: ${searchParams.get("error")}`));
+    });
+    server.on("error", reject);
+    server.listen(8888, "127.0.0.1", () => console.log(`\nOpen this and log in:\nhttps://accounts.spotify.com/authorize?${query}\n`));
   });
-  const { refresh_token, error } = await answer.json();
-  res.end(refresh_token ? "Done, back to the terminal." : `Spotify said: ${error}`);
-  console.log(refresh_token ? `\nSPOTIFY_REFRESH_TOKEN=${refresh_token}\n\nKeep it secret: it goes in Vercel and .env.local only.` : `Spotify said: ${error}`);
-  server.close();
-});
+}
 
-server.listen(8888, "127.0.0.1", () => {
-  const query = new URLSearchParams({ client_id: SPOTIFY_CLIENT_ID, response_type: "code", redirect_uri, state, scope: "user-read-currently-playing" });
-  console.log(`Open this and log in:\nhttps://accounts.spotify.com/authorize?${query}`);
+const code = await login();
+const answer = await fetch("https://accounts.spotify.com/api/token", {
+  method: "POST",
+  headers: { Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}` },
+  body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: REDIRECT_URI }),
 });
+const { refresh_token: refreshToken, error } = await answer.json();
+if (!refreshToken) throw new Error(`Spotify said: ${error}`);
+
+console.log("Spotify is connected. Now log in to Vercel.");
+execSync(`${VERCEL} login`, { stdio: "inherit" });
+const keys = { SPOTIFY_CLIENT_ID: clientId, SPOTIFY_CLIENT_SECRET: clientSecret, SPOTIFY_REFRESH_TOKEN: refreshToken };
+for (const [name, value] of Object.entries(keys)) {
+  // Through stdin, so the value never shows up in a command line
+  execSync(`${VERCEL} env add ${name} --environment production --sensitive --force --yes --project arzakaraffan ${TEAM}`, { input: value, stdio: ["pipe", "inherit", "inherit"] });
+}
+execSync(`${VERCEL} redeploy arzakaraffan.me ${TEAM}`, { stdio: "inherit" });
+console.log("\nDone. Play a song and open https://arzakaraffan.me/#computer");

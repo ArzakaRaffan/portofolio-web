@@ -22,12 +22,12 @@ npm run dev
 
 ## Now playing
 
-`app/api/now-playing` reads the current song from Spotify. It needs `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN`, in `.env.local` here and in the Vercel project settings. Without them the window says Spotify is not answering.
+`app/api/now-playing` reads the current song from Spotify. It needs `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN` in the Vercel project settings, or in `.env.local` to try it locally. Without them the window says Spotify is not answering.
 
-The refresh token comes from the script below and lasts six months. The Spotify app needs `http://127.0.0.1:8888/callback` as a redirect URI.
+The script below logs in to Spotify, stores the three values in Vercel and redeploys. The login lasts six months, then run it again. The Spotify app needs `http://127.0.0.1:8888/callback` as a redirect URI.
 
 ```bash
-node --env-file=.env.local scripts/spotify-login.mjs
+node scripts/spotify-login.mjs
 ```
 
 ## Adding a project

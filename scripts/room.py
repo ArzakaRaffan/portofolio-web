@@ -13,13 +13,13 @@ WINDOW = (76, 14, 324, 98)
 THEMES = {
     "light": dict(
         wall="#e3e9f7", wall_low="#d5ddf1", trim="#c3cdE8", floor="#b9c5e4", board="#aab8dc", rug="#8a9bd0", rug2="#a3b1dd",
-        frame="#ffffff", frame2="#c9d3ec", desk="#4a5c9e", desk2="#35447f", dark="#222c58", mid="#5d70b4", pale="#f6f8fe",
+        frame="#ffffff", frame2="#c9d3ec", desk="#4a5c9e", desk2="#35447f", case="#222c58", dark="#222c58", mid="#5d70b4", pale="#f6f8fe",
         screen="#28336a", code="#8fa6f2", code2="#ffb454", code3="#6fd3c0", hair="#262a4a", hair2="#3b4270", skin="#e0a57a", shirt="#ffffff", shirt2="#cfd8ef",
         amber="#ffb454", amber2="#e58f2f", leaf="#5aa58c", leaf2="#3d7f70", cat="#f29a4a", cat2="#cf7430", belly="#fbd3a2", eye="#ffffff", pupil="#1f2747", sleep="#4a5b9e", lamp="#ffb454", glow=None,
         sky=["#a9c4f7", "#bdd2fa", "#d3e0fb", "#e8ecfb", "#fbeadb"], sun="#ffc46b", far="#b3c3ec", near="#8ea3dc", front="#6c83c6", lit="#cfdafa", tree="#7fa9b4", rail="#56699f", cloud="#f8faff"),
     "dark": dict(
         wall="#232b54", wall_low="#1d2447", trim="#313b6c", floor="#191f40", board="#141934", rug="#303b74", rug2="#3d4a8a",
-        frame="#46538f", frame2="#323d70", desk="#39478a", desk2="#28336a", dark="#0f1430", mid="#4a5a9f", pale="#aebbe8",
+        frame="#46538f", frame2="#323d70", desk="#39478a", desk2="#28336a", case="#aebbe8", dark="#0f1430", mid="#4a5a9f", pale="#aebbe8",
         screen="#131a3c", code="#8fa6f2", code2="#ffb454", code3="#6fd3c0", hair="#12152e", hair2="#2b3160", skin="#c98d66", shirt="#c2cbea", shirt2="#8e9aca",
         amber="#ffb454", amber2="#d9842a", leaf="#3f7d70", leaf2="#2b5a55", cat="#d98540", cat2="#a95d29", belly="#eab27a", eye="#fff3dc", pupil="#12172e", sleep="#c3cdf5", lamp="#ffe0a3", glow="#ffcf87",
         sky=["#0e1433", "#131a40", "#1a2350", "#253064", "#37407a"], sun="#f3ecd2", far="#26316a", near="#1b2451", front="#121939", lit="#ffcf87", tree="#17213f", rail="#0c1130", cloud="#2a3569"),
@@ -194,8 +194,8 @@ def room(name, colors):
 def screen(name, colors):
     """Apart from the room, so it can make way when the page moves in on it."""
     pen = Pen((W, H), colors)
-    pen.rect(194, 108, 12, 8, "dark"); pen.rect(184, 115, 32, 3, "dark")
-    pen.box(148, 70, 104, 40, "dark"); pen.rect(151, 73, 98, 34, "screen")
+    pen.rect(194, 108, 12, 8, "case"); pen.rect(184, 115, 32, 3, "case")
+    pen.box(148, 70, 104, 40, "case"); pen.rect(151, 73, 98, 34, "screen")
     pen.rect(151, 73, 22, 34, "desk2")
     for y in (77, 81, 85, 91, 95):
         pen.rect(154, y, 14 - y % 5, 1, "mid")
@@ -298,7 +298,7 @@ def pov(name, colors):
     pen.rect(0, 4, 250, 42, "desk"); pen.rect(0, 4, 250, 1, "mid")
     for x, y, w in ((46, 14, 20), (10, 38, 26), (186, 10, 26), (214, 34, 28)):
         pen.rect(x, y, w, 1, "desk2")
-    pen.rect(116, 14, 18, 14, "dark"); pen.box(100, 26, 50, 4, "dark"); pen.rect(102, 26, 46, 1, "desk2")
+    pen.rect(116, 14, 18, 14, "case"); pen.rect(116, 14, 18, 2, "desk2"); pen.box(100, 26, 50, 4, "case")
     # Keyboard
     pen.box(86, 32, 78, 14, "dark"); pen.rect(87, 33, 76, 13, "desk2")
     for row in range(3):

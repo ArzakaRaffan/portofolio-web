@@ -10,9 +10,10 @@ html:has(.pov[open]) { overflow: hidden; }
 .monitor { --room: calc(100dvh - var(--u) * 24 - 9dvh); --wide: min(94vw, max(66vw, var(--u) * 100), var(--room) * 1.55); --p: calc(var(--u) * 1);
   position: absolute; bottom: calc(var(--u) * 24); left: calc(50vw - var(--wide) / 2); width: var(--wide); height: calc(var(--wide) / 1.55); display: flex; flex-direction: column; padding: calc(var(--u) * 2) calc(var(--u) * 2) 0; background: #222c58;
   clip-path: polygon(0 var(--p), var(--p) var(--p), var(--p) 0, calc(100% - var(--p)) 0, calc(100% - var(--p)) var(--p), 100% var(--p), 100% calc(100% - var(--p)), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p)) 100%, var(--p) 100%, var(--p) calc(100% - var(--p)), 0 calc(100% - var(--p))); }
-[data-theme="dark"] .monitor { background: #0b1028; }
+[data-theme="dark"] .monitor { background: #aebbe8; }
 .screen { position: relative; flex: 1; min-height: 0; overflow: hidden; container-type: inline-size; background: #05070f; font-size: 14px; line-height: 1.45; }
 .brand { display: flex; align-items: center; justify-content: center; gap: 6px; height: calc(var(--u) * 5.5); font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: #aebbe8; }
+[data-theme="dark"] .brand { color: #1f2747; }
 .catmark { width: 1.15em; fill: currentColor; shape-rendering: crispEdges; }
 .stand-up { position: absolute; top: 16px; right: 16px; padding: 7px 14px; border-radius: 6px; background: #1f2747; font-size: 14px; font-weight: 500; }
 .stand-up:hover { background: #35447f; }
@@ -31,6 +32,7 @@ html:has(.pov[open]) { overflow: hidden; }
 .logo { flex: none; width: 18px; height: 18px; }
 .icons { position: absolute; top: 12px; left: 12px; }
 .icons button { display: flex; width: 84px; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border-radius: 6px; font-size: 13px; }
+.icons span { padding: 0 6px; border-radius: 4px; background: rgb(5 7 15 / 0.75); }
 .icons button:hover { background: rgb(255 255 255 / 0.12); }
 .icons .logo { width: 48px; height: 48px; padding: 9px; border-radius: 10px; background: #181b24; }
 
@@ -68,7 +70,7 @@ html:has(.pov[open]) { overflow: hidden; }
 .shelf + .shelf { margin-top: 22px; }
 .shelf h3 { margin-bottom: 8px; font-size: 16px; font-weight: 700; }
 .shelf ul { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-.shelf li { display: flex; flex: none; width: 116px; height: 156px; flex-direction: column; justify-content: flex-end; padding: 10px; border-radius: 4px; background: #2b2b2b; border-top: 4px solid #e50914; }
+.shelf li { display: flex; flex: none; width: 132px; height: 156px; flex-direction: column; justify-content: flex-end; padding: 10px; border-radius: 4px; background: #2b2b2b; border-top: 4px solid #e50914; }
 .shelf b { font-size: 15px; line-height: 1.2; } .shelf span { margin-top: 4px; font-size: 12px; color: #a7a7a7; }
 
 @container (max-width: 520px) {
