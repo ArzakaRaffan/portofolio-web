@@ -25,14 +25,14 @@ export function Room() {
           <div className="glass" aria-hidden="true">
             <div className="outside"><i className="cloud" /><i className="cloud late" /><i className="train" /></div>
           </div>
-          <i className="walls" role="img" aria-label="Pixel drawing of me at my desk, with a cat on the windowsill watching a train cross Jakarta" />
+          <i className="walls" role="img" aria-label="Pixel drawing of me at my desk, with a cat asleep on the windowsill and a train crossing Jakarta" />
           <i className={startled ? "cat startled" : "cat"} onAnimationEnd={(e) => e.animationName === "startle" && setStartled(false)} />
           <i className="ball" />
           <i className="caret" />
           <i className="glow" />
           <i className="me" />
           <button type="button" onClick={flipTheme} aria-label="Lamp, switches between light and dark mode" className="spot lamp"><span>Lamp</span></button>
-          <button type="button" onClick={() => setStartled(true)} aria-label="Startle the cat" className="spot pet"><span>Cat</span></button>
+          <button type="button" onClick={() => setStartled(true)} aria-label="Wake the cat" className="spot pet"><span>Cat</span></button>
           <a href={profile.gamesUrl} aria-label="Arcade machine, opens my games" className="spot arcade"><span>My games</span></a>
         </div>
       </div>
