@@ -25,7 +25,9 @@
   .project summary:hover h3, .project[open] h3 { color: var(--accent); }
   .chevron { width: 12px; height: 12px; flex: none; fill: none; stroke: var(--soft); stroke-width: 1.6; transition: transform 0.3s; }
   .project[open] .chevron { transform: rotate(180deg); }
-  .shot { @apply mt-5 aspect-[16/9] overflow-hidden rounded-lg bg-line; }
+  /* Lines up with the text of the row, past the icon */
+  .opened { @apply mt-4 grid items-center gap-x-7 gap-y-4 sm:grid-cols-[380px_1fr] sm:pl-20; }
+  .shot { @apply aspect-[16/10] overflow-hidden rounded-lg bg-line; }
   .shot > * { @apply h-full w-full object-cover object-top; }
   .games { @apply mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-lg p-5 sm:p-7; background: var(--tint); }
 }
