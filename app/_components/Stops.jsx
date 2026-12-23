@@ -62,7 +62,7 @@ export function Stops({ near, onOpen }) {
       <Sign zone="experience" near={near} title="Experience" />
       {experience.map((job) => (
         <Stop key={job.figure} id={job.figure} zone="experience" near={near} title={job.role} figure={<Sprite name={job.figure} />}>
-          <p>{[job.org, job.current ? "now" : job.date].filter(Boolean).join(", ")}</p>
+          <p>{job.org}, {job.date}</p>
           {job.desc && <p className="mt-2">{job.desc}</p>}
           {job.link && <p className="mt-3"><Out href={job.link[1]}>{job.link[0]}</Out></p>}
           {job.subs && (

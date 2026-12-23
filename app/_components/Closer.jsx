@@ -14,7 +14,7 @@ export function Closer({ project: p, still, onClose }) {
           <h2 id="closer-title" className="text-[clamp(24px,3vw,34px)] font-semibold leading-tight tracking-[-0.035em]">{p.title}</h2>
           <button type="button" onClick={() => ref.current.close()} className="link py-2">Close</button>
         </div>
-        <div className="mt-4 aspect-[16/10] bg-ink">
+        <div className="mt-4 aspect-[16/10] bg-black">
           {p.video
             ? <video src={p.video} poster={p.img} className="h-full w-full object-contain" autoPlay={!still} controls={still} muted loop playsInline aria-label={`${p.title} preview`} />
             : <img src={p.img} alt={`${p.title} screenshot`} className="h-full w-full object-contain" />}

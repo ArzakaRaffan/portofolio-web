@@ -4,7 +4,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: "#FFFAF2",
+        paper: "var(--paper)",
         ink: "var(--ink)",
         soft: "var(--soft)",
       },

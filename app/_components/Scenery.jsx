@@ -1,7 +1,7 @@
 // Backdrop layers. Each one repeats a tile, and World.jsx slides it at its own depth.
 function Layer({ id, tile, height, depth, path, className }) {
   return (
-    <svg data-depth={depth} data-tile={tile} height={height} style={{ width: `calc(100% + ${tile}px)` }} className={`layer ${className}`} shapeRendering="crispEdges">
+    <svg data-depth={depth} data-tile={tile} height={height} style={{ width: `calc(100% + ${tile * 2}px)`, "--tile": `${tile}px` }} className={`layer ${className}`} shapeRendering="crispEdges">
       <pattern id={id} width={tile} height={height} patternUnits="userSpaceOnUse"><path d={path} fill="currentColor" /></pattern>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>

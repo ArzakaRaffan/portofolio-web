@@ -1,14 +1,21 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Closer } from "./Closer";
+import { DayNight } from "./DayNight";
 import { Scenery } from "./Scenery";
 import { Sprite } from "./Sprite";
 import { Stops } from "./Stops";
+import { GRID } from "@/lib/sprites";
 
 const LINKS = [["Web", "web"], ["Games", "games"], ["Experience", "experience"], ["Contact", "contact"]];
-const STRIDE = 34; // px walked per step frame
-const STANDING = 4; // last frame of the walker sprite
+const WALK_FRAMES = 8; // the first half of the walker sprite, the rest is standing
+const STEP_CELLS = 3; // how far a foot slides per frame in the drawing, so it grips the ground
+const MAX_STEPS = 20; // step frames per second, past this the legs turn into a blur
+const RUSH = 700; // px per second, above this the walker passes stops without opening them
 const KEY_SPEED = 620; // px per second while an arrow key is held
+// The camera is on a critically damped spring: it eases in, eases out and never overshoots.
+const PULL = 70;
+const DRAG = 2 * Math.sqrt(PULL);
 
 /** Scrolling down walks to the right: the page is as tall as the road is long, and the stage stays pinned. */
 export function World() {
@@ -20,6 +27,7 @@ export function World() {
   const [project, setProject] = useState(null);
   const [paused, setPaused] = useState(false);
   const [calm, setCalm] = useState(false);
+  const [arrived, setArrived] = useState(false);
 
   const zone = LINKS.find(([, id]) => id === near) ? near : road.zones?.[near];
 
@@ -51,29 +59,42 @@ export function World() {
     if (!road.length) return;
     const walker = walkerRef.current;
     const strip = walker.querySelector(".strip");
+    const cell = walker.offsetWidth / GRID;
     const layers = [...stageRef.current.querySelectorAll("[data-depth]")].map((el) => ({ el, depth: +el.dataset.depth, tile: +el.dataset.tile || Infinity }));
     const sun = stageRef.current.querySelector("[data-sun]");
     const stops = Object.entries(road.places);
     const goal = () => Math.min(Math.max(scrollY, 0), road.length);
-    let x = goal(), held = 0, last = 0, id = 0;
+    let x = goal(), speed = 0, steps = 0, held = 0, last = 0, id = 0;
 
-    const place = (moving) => {
+    const place = () => {
       layers.forEach(({ el, depth, tile }) => { el.style.transform = `translate3d(${-((x * depth) % tile)}px, 0, 0)`; });
       sun.style.setProperty("--day", x / road.places.contact);
-      strip.style.transform = `translateX(${(-(moving ? Math.floor(x / STRIDE) % STANDING : STANDING) * 100) / (STANDING + 1)}%)`;
-      setNear(stops.reduce((best, stop) => (Math.abs(stop[1] - x) < Math.abs(best[1] - x) ? stop : best))[0]);
+      if (Math.abs(speed) < RUSH) setNear(stops.reduce((best, stop) => (Math.abs(stop[1] - x) < Math.abs(best[1] - x) ? stop : best))[0]);
     };
 
     const tick = (now) => {
       const seconds = Math.min((now - last) / 1000, 0.05);
       last = now;
       if (held) scrollBy({ top: held * KEY_SPEED * seconds, behavior: "instant" });
-      const gap = goal() - x;
-      const arrived = calm || Math.abs(gap) < 0.5;
-      x = arrived ? goal() : x + gap * (1 - Math.exp(-12 * seconds));
-      if (!arrived) walker.style.transform = gap < 0 ? "scaleX(-1)" : "";
-      place(!arrived);
-      id = held || !arrived ? requestAnimationFrame(tick) : 0;
+
+      const from = x;
+      for (let left = seconds; left > 0; left -= 1 / 120) {
+        const slice = Math.min(left, 1 / 120);
+        speed += ((goal() - x) * PULL - speed * DRAG) * slice;
+        x += speed * slice;
+      }
+      const still = calm || (Math.abs(goal() - x) < 0.5 && Math.abs(speed) < 10);
+      if (still) { x = goal(); speed = 0; }
+
+      const walking = Math.abs(speed) > 25;
+      walker.toggleAttribute("data-walking", walking);
+      if (walking) {
+        steps += Math.min(Math.abs(x - from) / (cell * STEP_CELLS), MAX_STEPS * seconds);
+        strip.style.transform = `translateX(${(-(Math.floor(steps) % WALK_FRAMES) * 100) / (WALK_FRAMES * 2)}%)`;
+        walker.style.transform = speed < 0 ? "scaleX(-1)" : "";
+      }
+      place();
+      id = held || !still ? requestAnimationFrame(tick) : 0;
     };
     const wake = () => {
       if (id) return;
@@ -90,7 +111,7 @@ export function World() {
     };
     const release = () => { held = 0; };
 
-    place(false);
+    place();
     addEventListener("scroll", wake, { passive: true });
     addEventListener("keydown", press);
     addEventListener("keyup", release);
@@ -139,8 +160,9 @@ export function World() {
         <header className="bar">
           <a href="#" aria-label="Back to the start" className="flex items-center gap-2"><Sprite name="me" className="face" /><span className="hidden sm:inline">Arzaka Raffan</span></a>
           <nav aria-label="Main">
-            <ul className="flex gap-4 sm:gap-7">
+            <ul className="flex items-center gap-2.5 min-[380px]:gap-4 sm:gap-7">
               {LINKS.map(([label, id]) => <li key={id}><a href={`#${id}`} aria-current={zone === id ? "true" : undefined} className="bar-link">{label}</a></li>)}
+              <li><DayNight /></li>
             </ul>
           </nav>
         </header>
@@ -154,7 +176,9 @@ export function World() {
             <Stops near={near} onOpen={setProject} />
           </ul>
         </main>
-        <div ref={walkerRef} className="walker"><Sprite name="walker" /></div>
+        <div ref={walkerRef} className="walker" data-entering={!arrived || undefined} onAnimationEnd={(e) => e.target === walkerRef.current && setArrived(true)}>
+          <Sprite name="walker" />
+        </div>
         <button type="button" onClick={() => setPaused(!paused)} className="pause">{paused ? "Play" : "Pause"}</button>
       </div>
       {project && <Closer project={project} still={paused || calm} onClose={() => setProject(null)} />}
