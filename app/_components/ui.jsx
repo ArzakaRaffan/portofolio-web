@@ -6,3 +6,6 @@ export function Out({ href, children, className = "link", ...rest }) {
     </a>
   );
 }
+
+/** Umami click event (see layout.jsx): which projects get opened. */
+export const track = (event, project) => ({ "data-umami-event": event, "data-umami-event-project": project });

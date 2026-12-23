@@ -17,12 +17,16 @@ export const metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport = { themeColor: "#FFCDB2" };
+export const viewport = { themeColor: "#DCEFFF" };
+
+// Runs before the first paint, so the page never flashes in the wrong mode.
+const pickTheme = `document.documentElement.dataset.theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={jakarta.variable}>
+    <html lang="en" className={jakarta.variable} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: pickTheme }} />
         {children}
         {/* Umami: page views + clicks on elements with data-umami-event (projects, CV). Counts the live domain only, not localhost. */}
         <Script
