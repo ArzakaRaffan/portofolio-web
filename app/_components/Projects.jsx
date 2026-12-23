@@ -1,22 +1,28 @@
 "use client";
+import { useEffect, useRef } from "react";
 import { Sprite } from "./Sprite";
 import { Out, track } from "./ui";
 import { projects } from "@/lib/data";
 
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /** One row per project. The shared `name` lets the browser keep a single row open. */
 export function Projects() {
-  const toggle = (e) => {
-    const video = e.currentTarget.querySelector("video");
-    if (!video) return;
-    if (e.currentTarget.open && !calm()) video.play(); else video.pause();
-  };
+  const ref = useRef(null);
+
+  // A video plays only while it is on screen, and a closed row never is.
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const views = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) if (isIntersecting) target.play(); else target.pause();
+    });
+    ref.current.querySelectorAll("video").forEach((video) => views.observe(video));
+    return () => views.disconnect();
+  }, []);
+
   return (
-    <ul>
+    <ul ref={ref}>
       {projects.map((p, i) => (
         <li key={p.title} className="border-b border-line">
-          <details name="project" open={i === 0} onToggle={toggle} className="project">
+          <details name="project" open={i === 0} className="project">
             <summary {...track("Open project", p.title)}>
               <Sprite name={p.figure} />
               <span className="min-w-0 flex-1">
@@ -24,6 +30,7 @@ export function Projects() {
                 <span className="block text-soft">{p.desc}</span>
               </span>
               <span className="hidden text-[14px] text-soft sm:block">{p.year}</span>
+              <svg viewBox="0 0 12 12" className="chevron" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
             </summary>
             <div className="shot">
               {p.video

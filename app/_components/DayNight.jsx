@@ -3,8 +3,10 @@
 // layout.jsx sets the first value, globals.css does the coloring.
 export const flipTheme = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
+  const apply = () => { document.documentElement.dataset.theme = next; };
   localStorage.setItem("theme", next);
+  // Browsers with view transitions fade between the two, the others switch at once
+  if (document.startViewTransition) document.startViewTransition(apply); else apply();
 };
 
 export function DayNight() {

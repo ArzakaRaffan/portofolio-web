@@ -12,18 +12,20 @@ const LINKS = [["Projects", "#projects"], ["Experience", "#experience"], ["Games
 function Job({ job }) {
   return (
     <li className="row">
-      <div className="min-w-0 flex-1">
-        <h3 className="font-semibold tracking-[-0.015em]">{job.role}</h3>
-        <p>{job.org}</p>
-        <p className="text-[14px] text-soft">{job.date}</p>
-        {job.desc && <p className="mt-2 text-soft">{job.desc} {job.link && <Out href={job.link[1]}>{job.link[0]}</Out>}</p>}
-        {job.subs && (
-          <ul className="mt-2 text-[15px]">
-            {job.subs.map(([title, period]) => <li key={title} className="mt-1">{title} <span className="whitespace-nowrap text-[14px] text-soft">{period}</span></li>)}
-          </ul>
-        )}
+      <div className="flex items-start gap-5">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-semibold tracking-[-0.015em]">{job.role}</h3>
+          <p>{job.org}</p>
+          <p className="text-[14px] text-soft">{job.date}</p>
+        </div>
+        <Sprite name={job.figure} />
       </div>
-      <Sprite name={job.figure} />
+      {job.desc && <p className="mt-2 text-soft">{job.desc} {job.link && <Out href={job.link[1]}>{job.link[0]}</Out>}</p>}
+      {job.subs && (
+        <ul className="mt-2 text-[14px]">
+          {job.subs.map(([title, period]) => <li key={title} className="flex flex-wrap justify-between gap-x-4 py-0.5">{title}<span className="text-soft">{period}</span></li>)}
+        </ul>
+      )}
     </li>
   );
 }
@@ -34,7 +36,7 @@ export default function Home() {
       <header className="flex items-center justify-between py-6 text-[15px] font-medium">
         <a href="#" className="hidden font-semibold sm:block">{profile.short}</a>
         <nav aria-label="Main" className="w-full sm:w-auto">
-          <ul className="flex items-center justify-between gap-3 sm:gap-7">
+          <ul className="flex items-center justify-between gap-2 max-[359px]:text-[13px] sm:gap-7">
             {LINKS.map(([label, href]) => <li key={label}><a href={href} className="nav-link">{label}</a></li>)}
             <li><DayNight /></li>
           </ul>
@@ -43,7 +45,7 @@ export default function Home() {
 
       <main>
         <div className="pb-9 pt-8 sm:pt-12">
-          <h1 className="max-w-[18ch] text-[clamp(34px,6vw,52px)] font-semibold leading-[1.08] tracking-[-0.045em]">Arzaka builds for the web, and for fun.</h1>
+          <h1 className="max-w-[18ch] text-[clamp(34px,6vw,52px)] font-semibold leading-[1.08] tracking-[-0.035em]">Arzaka builds for the web, and for fun.</h1>
           <p className="mt-5 max-w-[60ch]">
             I study Computer Science at Universitas Indonesia and automate commercial property claims at Asuransi Astra. After hours I work on <Out href="https://trackster.dev">Trackster</Out>, which turns bank emails into a daily budget.
           </p>
@@ -72,7 +74,7 @@ export default function Home() {
           <Section id="recognition" title="Recognition">
             <ul>
               {highlights.map((h) => (
-                <li key={h.label} className="row block">
+                <li key={h.label} className="row">
                   <h3 className="font-semibold tracking-[-0.015em]">{h.url ? <Out href={h.url}>{h.label}</Out> : h.label}</h3>
                   <p className="text-soft">{h.kind}, {h.meta}</p>
                 </li>
@@ -82,7 +84,7 @@ export default function Home() {
           <Section id="tools" title="Tools">
             <dl>
               {toolkit.map(([category, tools]) => (
-                <div key={category} className="row block">
+                <div key={category} className="row">
                   <dt className="font-semibold tracking-[-0.015em]">{category}</dt>
                   <dd className="flex flex-wrap gap-x-4 text-soft">
                     {tools.split(", ").map((tool) => (

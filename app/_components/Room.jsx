@@ -24,14 +24,15 @@ export function Room() {
           <i className="walls" role="img" aria-label="Pixel drawing of me at my desk, with a cat on the windowsill watching a train cross Jakarta" />
           <i className="cat" />
           <i className="ball" />
+          <i className="caret" />
           <i className="glow" />
           <i className="me" />
-          <button type="button" onClick={flipTheme} aria-label="Lamp, switches between light and dark mode" title="Lamp" className="lamp" />
-          <a href={profile.gamesUrl} aria-label="Arcade machine, opens my games" title="My games" className="arcade" />
+          <button type="button" onClick={flipTheme} aria-label="Lamp, switches between light and dark mode" className="spot lamp"><span>Lamp</span></button>
+          <a href={profile.gamesUrl} aria-label="Arcade machine, opens my games" className="spot arcade"><span>My games</span></a>
         </div>
       </div>
       <figcaption className="mt-3 flex justify-between gap-6 text-[14px] text-soft">
-        <span>The lamp and the arcade machine both work.</span>
+        <span>The lamp and the arcade machine work.</span>
         <button type="button" onClick={() => setPaused(!paused)} className="hover:text-ink motion-reduce:hidden">{paused ? "Play" : "Pause"}</button>
       </figcaption>
     </figure>

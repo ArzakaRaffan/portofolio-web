@@ -17,12 +17,14 @@
   .link:hover { text-decoration-color: currentColor; }
   .nav-link { @apply py-2; }
   .nav-link:hover { color: var(--accent); }
-  .row { @apply flex items-start gap-5 border-b border-line py-5; }
+  .row { @apply border-b border-line py-5; }
 
   .project { @apply py-4; }
   .project summary { @apply flex cursor-pointer list-none items-center gap-4 sm:gap-5; }
   .project summary::-webkit-details-marker { display: none; }
   .project summary:hover h3, .project[open] h3 { color: var(--accent); }
+  .chevron { width: 12px; height: 12px; flex: none; fill: none; stroke: var(--soft); stroke-width: 1.6; transition: transform 0.3s; }
+  .project[open] .chevron { transform: rotate(180deg); }
   .shot { @apply mt-5 aspect-[16/9] overflow-hidden rounded-lg bg-line; }
   .shot > * { @apply h-full w-full object-cover object-top; }
   .games { @apply mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-lg p-5 sm:p-7; background: var(--tint); }
@@ -34,9 +36,14 @@
 :is(.row, summary, .games):hover .strip, [open] .strip { animation-play-state: running; }
 @keyframes play { to { transform: translateX(-100%); } }
 
-/* The room is 400 x 172 units, --u is one of them */
-.room { --u: 2px; --look: 0; overflow: hidden; border-radius: 12px; height: calc(var(--u) * 172); }
-.scene { position: relative; width: calc(var(--u) * 400); height: 100%; margin-left: 50%; translate: -50% 0; }
+/* Where the browser knows how, a row opens smoothly */
+.project { interpolate-size: allow-keywords; }
+.project::details-content { height: 0; overflow: clip; transition: height 0.35s ease, content-visibility 0.35s allow-discrete; }
+.project[open]::details-content { height: auto; }
+
+/* The room is 400 x 172 units, --u is one of them. Phones see it from the lamp to the arcade machine. */
+.room { --look: 0; container-type: inline-size; overflow: hidden; border-radius: 12px; aspect-ratio: 400 / 172; }
+.scene { --u: calc(100cqw / 400); position: relative; width: calc(var(--u) * 400); height: calc(var(--u) * 172); }
 .scene i { position: absolute; display: block; background-size: auto 100%; background-repeat: no-repeat; image-rendering: pixelated; }
 .scene .walls, .scene .glow { inset: 0; }
 .glass { position: absolute; left: calc(var(--u) * 76); top: calc(var(--u) * 14); width: calc(var(--u) * 248); height: calc(var(--u) * 84); overflow: hidden; }
@@ -47,10 +54,13 @@
 .cat { --frames: 8; left: calc(var(--u) * 284); top: calc(var(--u) * 73); width: calc(var(--u) * 34); height: calc(var(--u) * 40); animation: flip 3.6s steps(8) infinite; }
 .me { left: calc(var(--u) * 164); top: calc(var(--u) * 86); width: calc(var(--u) * 72); height: calc(var(--u) * 78); animation: flip 2s steps(8) infinite; }
 .ball { left: calc(var(--u) * 348); top: calc(var(--u) * 95); width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #ffb454; animation: across 3.1s steps(24) infinite alternate, down 1.7s steps(9) infinite alternate; }
-.lamp, .arcade { position: absolute; cursor: pointer; border-radius: 6px; transition: background-color 0.2s; }
+.caret { left: calc(var(--u) * 177); top: calc(var(--u) * 103); width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #ffb454; animation: blink 1.2s steps(2, jump-none) infinite; }
+.glow { mix-blend-mode: screen; }
+.spot { position: absolute; }
 .lamp { left: calc(var(--u) * 118); top: calc(var(--u) * 86); width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
 .arcade { left: calc(var(--u) * 334); top: calc(var(--u) * 54); width: calc(var(--u) * 54); height: calc(var(--u) * 100); }
-.lamp:hover, .arcade:hover { background: rgba(255, 180, 84, 0.22); }
+.spot span { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 4px; padding: 3px 9px; border-radius: 5px; background: #1f2747; color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; transition: opacity 0.2s, translate 0.2s; }
+.spot:is(:hover, :focus-visible) span { opacity: 1; translate: -50% 0; }
 .room[data-still] i { animation-play-state: paused; }
 
 .walls { background-image: url(/assets/room/room-light.png); } .outside { background-image: url(/assets/room/outside-light.png); }
@@ -63,15 +73,22 @@
 
 @keyframes drift { to { transform: translateX(calc(var(--u) * 330)); } }
 @keyframes ride { 0% { transform: none; } 60%, 100% { transform: translateX(calc(var(--u) * 350)); } }
+@keyframes blink { from { opacity: 1; } to { opacity: 0; } }
 @keyframes flip { to { background-position-x: calc(100% * 8 / 7); } }
 @keyframes across { to { translate: calc(var(--u) * 24) 0; } }
 @keyframes down { to { transform: translateY(calc(var(--u) * -9)); } }
 
-@media (max-width: 639px) { .room { --u: 1.5px; } .sprite { width: 48px; height: 48px; } .strip { width: calc(48px * var(--frames)); } }
+@media (max-width: 639px) {
+  .room { aspect-ratio: 268 / 172; }
+  .scene { --u: calc(100cqw / 268); left: calc(var(--u) * -118); }
+  .sprite { width: 48px; height: 48px; } .strip { width: calc(48px * var(--frames)); }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .scene i, .strip { animation: none; }
   .outside { transform: none; }
   .train { left: calc(var(--u) * 176); }
-  * { transition-duration: 0.001ms !important; }
+  *, .project::details-content { transition-duration: 0.001ms !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }

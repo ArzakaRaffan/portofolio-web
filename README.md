@@ -13,12 +13,12 @@ npm run dev
 |---|---|
 | Projects, awards, experience, toolkit, socials | `lib/data.js` |
 | Headline, intro, section order | `app/page.jsx` |
-| Project grid | `app/_components/Work.jsx` |
-| Experience, recognition, tools | `app/_components/Background.jsx` |
-| Moving lines | `app/_components/Ribbon.jsx` |
-| Colors, light and dark | `app/globals.css` |
+| Project rows | `app/_components/Projects.jsx` |
+| The room drawing and its colors | `scripts/room.py`, writes to `public/assets/room/` |
+| What moves in the room, light and dark | `app/globals.css` |
+| Pixel icons | `lib/sprites.js` |
 | Link preview | `app/opengraph-image.png` |
 
 ## Adding a project
 
-Add it to `projects` in `lib/data.js`. `video` is optional and plays on hover.
+Add it to `projects` in `lib/data.js`. `figure` is the name of an icon in `lib/sprites.js`. `video` is optional and plays while the row is open.

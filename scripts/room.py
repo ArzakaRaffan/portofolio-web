@@ -87,9 +87,9 @@ def outside(name, colors):
             pen.rect(stars.randrange(264), stars.randrange(38), 1, 1, "pale")
     skyline(pen, 11, 84, (18, 40), (9, 17), "far", "lit", 0.10)
     # Monas
-    pen.rect(77, 22, 4, 52, "near"); pen.rect(76, 40, 6, 34, "near"); pen.rect(72, 19, 14, 3, "near"); pen.rect(74, 17, 10, 2, "near")
-    pen.rect(77, 13, 4, 4, "amber"); pen.rect(78, 10, 2, 3, "amber")
-    pen.poly([(62, 72), (96, 72), (90, 66), (68, 66)], "near")
+    pen.rect(39, 22, 4, 52, "near"); pen.rect(38, 40, 6, 34, "near"); pen.rect(34, 19, 14, 3, "near"); pen.rect(36, 17, 10, 2, "near")
+    pen.rect(39, 13, 4, 4, "amber"); pen.rect(40, 10, 2, 3, "amber")
+    pen.poly([(24, 72), (58, 72), (52, 66), (30, 66)], "near")
     skyline(pen, 27, 84, (10, 26), (10, 20), "near", "lit", 0.16)
     # Elevated track for the train
     pen.rect(0, 72, 264, 3, "rail")
@@ -111,6 +111,8 @@ def outside(name, colors):
         train.box(x, 0, 25, 9, "frame"); train.rect(x, 6, 25, 1, "amber")
         for win in range(4):
             train.rect(x + 3 + win * 5, 2, 4, 3, "lit" if name == "dark" else "mid")
+    # Slanted nose
+    train.clear(72, 0, 3, 1); train.clear(73, 1, 2, 1); train.clear(74, 2, 1, 2); train.rect(68, 2, 5, 3, "lit" if name == "dark" else "mid")
     train.save(f"train-{name}")
 
 
@@ -196,10 +198,9 @@ def room(name, colors):
 
     if colors["glow"]:
         glow = Pen((W, H), colors)
-        for grow, alpha in ((0, 30), (14, 22), (30, 14)):
+        for step in range(22):
             layer = Pen((W, H), colors)
-            layer.poly([(128, 102), (148, 102), (160 + grow, 118), (116 - grow, 118)], (255, 207, 135, alpha))
-            layer.oval(92 - grow, 62 - grow, 92 + 2 * grow, 72 + 2 * grow, (255, 207, 135, alpha // 2))
+            layer.oval(50 + step * 4, 38 + step * 3, 176 - step * 8, 132 - step * 6, (255, 150, 60, 5))
             glow.image.alpha_composite(layer.image)
         glow.save("glow-dark")
 
@@ -211,12 +212,14 @@ def me(name, colors):
         pen = Pen((72, 78), colors)
         nod = 1 if frame in (2, 3, 6) else 0
         left, right = (frame % 2), (frame + 1) % 2
-        # Arms reaching the keyboard
-        pen.poly([(17, 34), (24, 30), (22, 44), (14, 42)], "shirt2"); pen.poly([(55, 34), (48, 30), (50, 44), (58, 42)], "shirt2")
-        pen.rect(11, 29 + left, 7, 5, "skin"); pen.rect(54, 29 + right, 7, 5, "skin"); pen.rect(12, 34, 5, 8, "shirt2"); pen.rect(55, 34, 5, 8, "shirt2")
-        pen.poly([(22, 29), (50, 29), (55, 35), (55, 58), (17, 58), (17, 35)], "shirt"); pen.rect(17, 40, 3, 18, "shirt2"); pen.rect(52, 40, 3, 18, "shirt2")
-        pen.rect(31, 23, 10, 8, "skin"); pen.rect(29, 28, 14, 2, "shirt2")
-        pen.box(23, 5 + nod, 26, 21, "hair"); pen.box(26, 2 + nod, 20, 8, "hair"); pen.rect(28, 25 + nod, 16, 2, "hair")
+        pen.rect(15, 32, 42, 3, "dark"); pen.rect(17, 32, 38, 1, "mid")
+        for x, lift in ((12, left), (53, right)):
+            pen.box(x, 29 + lift, 7, 5, "skin")
+        # Sleeves, shoulders and back are one shape, the sleeves a shade darker
+        pen.poly([(29, 28), (42, 28), (53, 32), (59, 40), (60, 50), (55, 56), (16, 56), (11, 50), (12, 40), (18, 32)], "shirt2")
+        pen.poly([(29, 28), (42, 28), (51, 32), (53, 42), (53, 58), (18, 58), (18, 42), (20, 32)], "shirt")
+        pen.rect(30, 24, 11, 5, "skin"); pen.rect(28, 28, 15, 2, "shirt2")
+        pen.box(23, 5 + nod, 26, 20, "hair"); pen.box(26, 2 + nod, 20, 8, "hair"); pen.rect(28, 25 + nod, 16, 1, "hair")
         pen.rect(28, 4 + nod, 9, 2, "hair2"); pen.rect(25, 8 + nod, 3, 6, "hair2")
         # Headphones
         pen.rect(24, 1 + nod, 24, 2, "amber"); pen.rect(22, 3 + nod, 2, 8, "amber"); pen.rect(48, 3 + nod, 2, 8, "amber")
