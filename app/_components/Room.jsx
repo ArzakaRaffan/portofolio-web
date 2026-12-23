@@ -52,7 +52,7 @@ export function Room() {
         </div>
       </div>
       <figcaption className="mt-3 flex justify-between gap-6 text-[14px] text-soft">
-        <span>Try the computer, the lamp, the cat and the arcade machine.</span>
+        <span>Try the <mark>computer</mark>, the <mark>lamp</mark>, the <mark>cat</mark> and the <mark>arcade machine</mark>.</span>
         <button type="button" onClick={() => setPaused(!paused)} className="hover:text-ink">{paused ? "Play" : "Pause"}</button>
       </figcaption>
       {seated && <Computer room={ref} onLeave={leave} />}
