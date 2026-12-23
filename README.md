@@ -23,7 +23,13 @@ npm run dev
 
 ## Now playing
 
-`app/api/now-playing` reads the current song, or the last one, from ListenBrainz, which follows my Spotify account, and the cover from Spotify's public embed data. No keys are needed. If songs stop showing up, reconnect Spotify at https://listenbrainz.org/settings/music-services/details/.
+`app/api/now-playing` reads the current song, or the last one, from Spotify. It needs `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN` in the Vercel project settings.
+
+The script below logs in to Spotify, stores the three values in Vercel and redeploys. The login lasts six months, then run it again. The Spotify app needs `http://127.0.0.1:8888/callback` as a redirect URI, and its owner needs Spotify Premium.
+
+```bash
+node scripts/spotify-login.mjs
+```
 
 ## Adding a project
 
