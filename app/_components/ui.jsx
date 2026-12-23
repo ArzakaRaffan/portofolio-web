@@ -7,14 +7,11 @@ export function Out({ href, children, className = "link", ...rest }) {
   );
 }
 
-/** Section name on the left, content on the right. */
-export function Section({ id, title, children }) {
+export function Section({ id, title, children, className = "" }) {
   return (
-    <section id={id} className="wrap">
-      <div className="grid gap-y-6 border-t border-line py-14 lg:grid-cols-[1fr_3fr] lg:py-20">
-        <h2 className="text-[15px] font-medium text-soft">{title}</h2>
-        <div className="min-w-0">{children}</div>
-      </div>
+    <section id={id} className={`mt-16 scroll-mt-6 sm:mt-20 ${className}`}>
+      <h2 className="border-b border-line pb-3 text-[24px] font-semibold tracking-[-0.03em]">{title}</h2>
+      {children}
     </section>
   );
 }
