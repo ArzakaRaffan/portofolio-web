@@ -73,14 +73,14 @@ export function Spotify() {
         <img src={spotifyProfile.picture} alt="" />
         <span>Profile<b>{spotifyProfile.name}</b></span>
       </a>
-      <p className="label">{song && !song.playing ? "Last played" : "Now playing"}{song?.playing && !failed && <Bars />}</p>
-      {song && !failed ? (
+      <p className="label">{song && !song.playing ? "Last played" : "Now playing"}{song?.playing && <Bars />}</p>
+      {song ? (
         <div key={song.url} className="song">
           <a href={song.url} target="_blank" rel="noopener noreferrer"><img src={song.cover} alt={`Cover of ${song.title}`} /></a>
           <div><h3>{song.title}</h3><p>{song.artist}</p><Out href={song.url} className="pill">Play on Spotify</Out></div>
         </div>
       ) : <p className="none" role="status">{message}</p>}
-      <Playlists playing={song?.playing && !failed ? song.url : null} />
+      <Playlists playing={song?.playing ? song.url : null} />
     </>
   );
 }
