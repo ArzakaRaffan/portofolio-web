@@ -60,7 +60,7 @@ html:has(.pov[open]) { overflow: hidden; }
 
 .spotify .label { margin-bottom: 12px; font-weight: 600; color: #1ed760; }
 .song { display: flex; align-items: center; gap: 16px; }
-.song img { width: 112px; height: 112px; border-radius: 6px; }
+.song a { flex: none; } .song img { width: 112px; height: 112px; border-radius: 4px; }
 .song h3 { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; } .song p { margin: 4px 0 12px; color: #a7a7a7; }
 .pill { display: inline-block; padding: 6px 14px; border-radius: 99px; background: #1ed760; font-weight: 600; color: #121212; }
 .more { display: inline-block; margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; }
