@@ -47,9 +47,8 @@ export function Portfolio() {
       <div id="top" className="lg:grid lg:grid-cols-2">
         <Stage {...scene} watching={watching} />
         <div ref={textRef} onPointerOver={onHover} className="min-w-0 px-5 lg:order-1 lg:px-10 xl:px-16">
-          <header data-figure="me" data-tone="orange" className="flex min-h-[58svh] flex-col justify-between py-8 lg:min-h-screen lg:py-7">
-            <p className="text-[15px] font-semibold">{profile.status}</p>
-            <h1 className="my-10 max-w-[15ch] text-[clamp(38px,5vw,76px)] font-semibold leading-[1.02] tracking-[-0.045em]">
+          <header data-figure="me" data-tone="orange" className="flex min-h-[58svh] flex-col py-8 lg:min-h-screen lg:py-7">
+            <h1 className="my-auto pb-10 max-w-[15ch] text-[clamp(38px,5vw,76px)] font-semibold leading-[1.02] tracking-[-0.045em]">
               Arzaka builds websites people use and games that win jams.
             </h1>
             <p className="max-w-[46ch] text-[16px] leading-relaxed text-ink-2">
