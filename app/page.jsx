@@ -47,7 +47,7 @@ export default function Home() {
         <div className="pb-9 pt-8 sm:pt-12">
           <h1 className="max-w-[18ch] text-[clamp(34px,6vw,52px)] font-semibold leading-[1.08] tracking-[-0.035em]">Arzaka builds for the web, and for fun.</h1>
           <p className="mt-5 max-w-[60ch]">
-            I study Computer Science at Universitas Indonesia and automate commercial property claims at Asuransi Astra. After hours I work on <Out href="https://trackster.dev">Trackster</Out>, which turns bank emails into a daily budget.
+            I study Computer Science at Universitas Indonesia and automate commercial property claims at Asuransi Astra. After hours I work on <Out href="https://routster.trackster.dev">Routster</Out>, one API key for dozens of AI models, prepaid in Rupiah.
           </p>
         </div>
         <Room />

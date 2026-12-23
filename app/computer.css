@@ -1,5 +1,5 @@
 /* The room seen from the chair. The scene is the one in globals.css, at a bigger unit. */
-.pov { --look: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: clip; background: none; color: #edf0fb; }
+.pov { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: clip; background: none; color: #edf0fb; }
 .pov::backdrop { background: none; }
 html:has(.pov[open]) { overflow: hidden; }
 .chair { --u: max(100vw / 250, 100dvh / 156); position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
@@ -51,7 +51,7 @@ html:has(.pov[open]) { overflow: hidden; }
 
 .window { position: absolute; display: flex; width: min(400px, 60cqw); max-height: calc(100% - 64px); flex-direction: column; overflow: hidden; border: 1px solid #343a4f; border-radius: 8px; background: #121212; animation: appear 0.15s; }
 .window[hidden] { display: none; }
-.window.spotify { top: 24px; left: 16cqw; } .window.netflix { top: 52px; left: 36cqw; width: min(520px, 60cqw); }
+.window.spotify { top: 24px; left: 16cqw; } .window.netflix { top: 52px; left: 36cqw; width: min(580px, 60cqw); }
 .window header { display: flex; flex: none; align-items: center; gap: 8px; height: 36px; padding-left: 12px; background: #1c2030; touch-action: none; user-select: none; }
 .window h2 { flex: 1; font-size: 13px; font-weight: 500; }
 .window header button { display: grid; width: 42px; height: 100%; place-items: center; }
@@ -67,14 +67,22 @@ html:has(.pov[open]) { overflow: hidden; }
 .pill { display: inline-block; padding: 6px 14px; border-radius: 99px; background: #1ed760; font-weight: 600; color: #121212; }
 .more { display: inline-block; margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; }
 
-.shelf + .shelf { margin-top: 22px; }
-.shelf h3 { margin-bottom: 8px; font-size: 16px; font-weight: 700; }
-.shelf ul { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-.shelf li { display: flex; flex: none; width: 132px; height: 156px; flex-direction: column; justify-content: flex-end; padding: 10px; border-radius: 4px; background: #2b2b2b; border-top: 4px solid #e50914; }
-.shelf b { font-size: 15px; line-height: 1.2; } .shelf span { margin-top: 4px; font-size: 12px; color: #a7a7a7; }
+.netflix .content { padding: 0 0 16px; }
+.shelf { margin-top: 16px; }
+.shelf h3 { margin-bottom: 8px; padding: 0 20px; font-size: 16px; font-weight: 700; }
+.shelf ul { display: flex; gap: 8px; overflow-x: auto; padding: 0 20px 4px; scrollbar-width: none; }
+.shelf li { flex: 1 0 88px; }
+.shelf img { width: 100%; aspect-ratio: 2 / 3; border-radius: 4px; object-fit: cover; }
+/* Growing by their own proportions gives both the same height */
+.shelf .tall { flex: 0.6667 1 0; } .shelf .wide { flex: 1.7778 1 0; } .shelf .wide img { aspect-ratio: 16 / 9; }
+.shelf .watched { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+.watched i { display: block; aspect-ratio: 2 / 3; border-radius: 3px; background: url(../public/assets/posters/watched.webp) 0 0 / 1200% 300%; }
+.shelf a:hover img { outline: 2px solid #fff; outline-offset: -2px; }
+.credit { margin-top: 16px; padding: 0 20px; font-size: 12px; color: #a7a7a7; } .credit a { text-decoration: underline; text-underline-offset: 3px; }
 
 @container (max-width: 520px) {
   .taskbar { justify-content: flex-start; padding-left: 6px; }
+  .shelf .watched { grid-template-columns: repeat(6, 1fr); }
   .window.spotify, .window.netflix { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
 }
 @media (max-width: 639px) {

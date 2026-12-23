@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Out } from "./ui";
-import { netflix, spotifyProfile } from "@/lib/desktop";
+import { recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
 
 export function Spotify() {
   // undefined while loading, null when nothing is on
@@ -33,13 +33,30 @@ export function Spotify() {
   );
 }
 
+const Poster = ({ title, year, poster, url }) => (
+  <a href={url} target="_blank" rel="noopener noreferrer" title={`${title} (${year})`}><img src={`/assets/posters/${poster}.webp`} alt={`${title} (${year})`} /></a>
+);
+
 export function Netflix() {
-  return netflix.map(({ heading, titles }) => (
-    <div key={heading} className="shelf">
-      <h3>{heading}</h3>
-      {titles.length ? (
-        <ul>{titles.map(({ title, note }) => <li key={title}><b>{title}</b><span>{note}</span></li>)}</ul>
-      ) : <p className="none">Nothing here yet.</p>}
-    </div>
-  ));
+  return (
+    <>
+      <div className="shelf">
+        <h3>Recently watched</h3>
+        <ul>{recentlyWatched.map((entry) => <li key={entry.title} className={entry.wide ? "wide" : "tall"}><Poster {...entry} /></li>)}</ul>
+      </div>
+      {shelves.map(({ heading, titles }) => (
+        <div key={heading} className="shelf">
+          <h3>{heading}</h3>
+          <ul>{titles.map((entry) => <li key={entry.title}><Poster {...entry} /></li>)}</ul>
+        </div>
+      ))}
+      <div className="shelf">
+        <h3>Movies I have watched</h3>
+        <ul className="watched">
+          {watched.map((title, i) => <li key={title}><i role="img" aria-label={title} title={title} style={{ backgroundPosition: `${(i % 12) / 11 * 100}% ${Math.floor(i / 12) * 50}%` }} /></li>)}
+        </ul>
+      </div>
+      <p className="credit">Posters from <Out href="https://letterboxd.com/arzakaraffan/">Letterboxd</Out>, <Out href="https://www.tvmaze.com">TVmaze</Out> and <Out href="https://en.wikipedia.org/wiki/Clayface_(film)">Wikipedia</Out></p>
+    </>
+  );
 }
