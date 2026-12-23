@@ -20,9 +20,9 @@ export function Projects() {
 
   return (
     <ul ref={ref}>
-      {projects.map((p, i) => (
+      {projects.map((p) => (
         <li key={p.title} className="border-b border-line">
-          <details name="project" open={i === 0} className="project">
+          <details name="project" className="project">
             <summary {...track("Open project", p.title)}>
               <Sprite name={p.figure} />
               <span className="min-w-0 flex-1">
@@ -32,17 +32,20 @@ export function Projects() {
               <span className="hidden text-[14px] text-soft sm:block">{p.year}</span>
               <svg viewBox="0 0 12 12" className="chevron" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
             </summary>
-            <div className="shot">
-              {p.video
-                ? <video src={p.video} poster={p.img} preload="none" muted loop playsInline aria-label={`${p.title} preview`} />
-                : <img src={p.img} alt={`${p.title} screenshot`} loading="lazy" />}
+            <div className="opened">
+              <div className="shot">
+                {p.video
+                  ? <video src={p.video} poster={p.img} preload="none" muted loop playsInline aria-label={`${p.title} preview`} />
+                  : <img src={p.img} alt={`${p.title} screenshot`} loading="lazy" />}
+              </div>
+              <div>
+                <p>{p.solo ? "Solo project" : "Team project"}</p>
+                <p className="text-soft">{p.stack}</p>
+                <p className="mt-3"><Out href={p.url} {...track("Visit project", p.title)}>Visit {p.title}</Out></p>
+              </div>
             </div>
-            <p className="mt-4 flex flex-wrap justify-between gap-x-8 gap-y-1">
-              <Out href={p.url} {...track("Visit project", p.title)}>Visit {p.title}</Out>
-              <span className="text-soft">{p.solo ? "Solo" : "Team"}, {p.stack}</span>
-            </p>
             {p.study && (
-              <div className="mt-5">
+              <div className="mt-5 sm:pl-20">
                 <p>{p.study.overview}</p>
                 <dl>
                   {p.study.points.map(([term, detail]) => (
