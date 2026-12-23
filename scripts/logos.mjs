@@ -9,6 +9,8 @@ const pick = {
   Docker: si.siDocker, Kubernetes: si.siKubernetes, Git: si.siGit,
   Godot: si.siGodotengine, Aseprite: si.siAseprite, Figma: si.siFigma,
   Spotify: si.siSpotify, Netflix: si.siNetflix,
+  // Steam is black there, which does not show on the dark desktop
+  Steam: { ...si.siSteam, hex: "C7D5E0" },
 };
 const out = Object.fromEntries(Object.entries(pick).map(([k, i]) => [k, { hex: `#${i.hex}`, path: i.path }]));
 writeFileSync(

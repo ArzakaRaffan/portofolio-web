@@ -16,8 +16,7 @@ npm run dev
 | Project rows | `app/_components/Projects.jsx` |
 | The room drawing and its colors | `scripts/room.py`, writes to `public/assets/room/` |
 | What moves in the room, light and dark | `app/globals.css` |
-| Netflix lists, Spotify profile and notes on the computer | `lib/desktop.js` |
-| Fishing game on the computer | `app/_components/Fishing.jsx` |
+| Netflix lists, Steam games and Spotify profile on the computer | `lib/desktop.js` |
 | Playlists on the computer | `lib/songs.js` |
 | Pixel icons | `lib/sprites.js` |
 | Link preview | `app/opengraph-image.png` |

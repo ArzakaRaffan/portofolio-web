@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { Sprite } from "./Sprite";
 import { Out, track } from "./ui";
-import { projects } from "@/lib/data";
-import { notes, recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
+import { games, recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
 import { playlists } from "@/lib/songs";
 
 const picture = (cover) => `https://i.scdn.co/image/${cover}`;
@@ -113,44 +111,36 @@ export function Netflix() {
   );
 }
 
-/** A folder with one icon per project. Opening one shows it in the same window. */
-export function Projects() {
+/** Like the library in Steam: the games on the left, all covers or the page of one game on the right. */
+export function Steam() {
   const [title, setTitle] = useState(null);
-  const project = projects.find((p) => p.title === title);
+  const game = games.find((entry) => entry.title === title);
 
-  if (!project) return (
-    <ul className="files">
-      {projects.map((p) => (
-        <li key={p.title}><button type="button" onClick={() => setTitle(p.title)} {...track("Open project", p.title)}><Sprite name={p.figure} />{p.title}</button></li>
-      ))}
-    </ul>
-  );
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   return (
     <>
-      <button type="button" className="up" onClick={() => setTitle(null)}>All projects</button>
-      {project.video
-        ? <video src={project.video} poster={project.img} autoPlay={!still} controls={still} muted loop playsInline aria-label={`${project.title} preview`} />
-        : <img src={project.img} alt={`${project.title} screenshot`} />}
-      <h3>{project.title}</h3>
-      <p>{project.desc}</p>
-      <p className="facts">{project.year}, {project.solo ? "solo project" : "team project"}, {project.stack}</p>
-      <Out href={project.url} className="visit" {...track("Visit project", project.title)}>Visit {project.title}</Out>
-    </>
-  );
-}
-
-export function Notes() {
-  const [open, setOpen] = useState(0);
-  return (
-    <>
-      <ul className="pages">
-        {notes.map(({ heading }, i) => <li key={heading}><button type="button" aria-pressed={i === open} onClick={() => setOpen(i)}>{heading}</button></li>)}
+      <ul className="owned">
+        {games.map((entry) => (
+          <li key={entry.title}><button type="button" aria-pressed={entry === game} onClick={() => setTitle(entry.title)}><img src={`/assets/games/${entry.image}.webp`} alt="" />{entry.title}</button></li>
+        ))}
       </ul>
-      <div key={open} className="page">
-        <h3>{notes[open].heading}</h3>
-        {notes[open].lines.map((line) => <p key={line}>{line}</p>)}
-      </div>
+      {game ? (
+        <div key={title} className="game">
+          <img src={`/assets/games/${game.image}-wide.webp`} alt="" />
+          <button type="button" className="back" onClick={() => setTitle(null)}>All games</button>
+          <h3>{game.title}</h3>
+          <p>{game.studio}, {game.year}</p>
+          <Out href={`https://store.steampowered.com/app/${game.app}/`} className="store" {...track("Open game", game.title)}>See it on Steam</Out>
+        </div>
+      ) : (
+        <div className="library">
+          <h3>All games <span>({games.length})</span></h3>
+          <ul>
+            {games.map((entry) => (
+              <li key={entry.title}><button type="button" title={entry.title} onClick={() => setTitle(entry.title)}><img src={`/assets/games/${entry.image}.webp`} alt={entry.title} /></button></li>
+            ))}
+          </ul>
+        </div>
+      )}
     </>
   );
 }
