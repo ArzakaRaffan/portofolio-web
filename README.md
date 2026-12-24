@@ -18,6 +18,7 @@ npm run dev
 | What moves in the room, light and dark | `app/globals.css` |
 | Netflix lists, Steam games and Spotify profile on the computer | `lib/desktop.js` |
 | Playlists on the computer | `lib/songs.js` |
+| Chess on the computer | `app/_components/Chess.jsx`, the cat's moves in `lib/catBrain.js` |
 | Pixel icons | `lib/sprites.js` |
 | Link preview | `app/opengraph-image.png` |
 
@@ -30,6 +31,10 @@ The script below logs in to Spotify, stores the three values in Vercel and redep
 ```bash
 node scripts/spotify-login.mjs
 ```
+
+## Notes from visitors
+
+The cork board in the room reads and writes `app/api/notes`, a Postgres table on Neon. It needs `DATABASE_URL` in the Vercel project settings and creates the table by itself. A new note stays hidden until its `approved` column is set to true.
 
 ## Adding a project
 

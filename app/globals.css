@@ -66,7 +66,9 @@
 .lamp { left: calc(var(--u) * 118); top: calc(var(--u) * 86); width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
 .pet { left: calc(var(--u) * 283); top: calc(var(--u) * 82); width: calc(var(--u) * 35); height: calc(var(--u) * 21); }
 .arcade { left: calc(var(--u) * 334); top: calc(var(--u) * 54); width: calc(var(--u) * 54); height: calc(var(--u) * 100); }
+.notes { left: calc(var(--u) * 338); top: calc(var(--u) * 11); width: calc(var(--u) * 44); height: calc(var(--u) * 35); }
 .spot span { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 4px; padding: 3px 9px; border-radius: 5px; background: #1f2747; color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; transition: opacity 0.2s, translate 0.2s; }
+.notes span { top: calc(100% + 4px); bottom: auto; }
 .spot:is(:hover, :focus-visible) span { opacity: 1; translate: -50% 0; }
 .startled ~ .pet span { opacity: 0 !important; transition: none; }
 .home[data-still="true"] i:not(.startled) { animation-play-state: paused; }
@@ -94,6 +96,7 @@
 @media (max-width: 639px) {
   .room { aspect-ratio: 268 / 172; }
   .scene { --u: calc(100cqw / 268); left: calc(var(--u) * -118); }
+  .notes span { right: 0; left: auto; translate: 0 4px; } .spot.notes:is(:hover, :focus-visible) span { translate: 0; }
   .sprite { width: 48px; height: 48px; } .strip { width: calc(48px * var(--frames)); }
 }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }

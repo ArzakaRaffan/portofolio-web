@@ -1,0 +1,25 @@
+.cork { width: min(920px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: visible; background: none; color: #1f2747; }
+.cork[open] { display: flex; animation: pin 0.25s ease-out; }
+.cork::backdrop { background: rgb(18 23 46 / 0.6); }
+@keyframes pin { from { opacity: 0; translate: 0 12px; } }
+/* A wooden frame around cork, with the crumbs as a small repeating picture of dots */
+.corkboard { display: flex; width: 100%; flex-direction: column; border: 8px solid #35447f; background: radial-gradient(#c08a55 1px, transparent 1.5px) 0 0 / 14px 14px, radial-gradient(#e9bd8c 1px, transparent 1.5px) 5px 8px / 18px 18px, #d9a56f; box-shadow: 0 24px 60px rgb(10 14 34 / 0.45); }
+.corkboard header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; }
+.corkboard h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.025em; }
+.corkboard header button { padding: 5px 12px; background: #1f2747; font-size: 14px; font-weight: 500; color: #fff; }
+.corkboard header button:hover { background: #35447f; }
+.corkboard ul { display: grid; align-items: start; gap: 20px; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); overflow-y: auto; padding: 16px 20px 24px; }
+.note { position: relative; display: flex; min-height: 150px; flex-direction: column; padding: 26px 14px 12px; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; box-shadow: 0 3px 0 rgb(31 39 71 / 0.22); }
+.note::before { content: ""; position: absolute; top: 8px; left: calc(50% - 5px); width: 10px; height: 10px; background: #c8322b; box-shadow: inset -3px -3px 0 #93211c; }
+.note b { margin-top: auto; padding-top: 10px; font-size: 14px; font-weight: 600; }
+.corkboard li.note:nth-child(3n) { rotate: 1deg; } .corkboard li.note:nth-child(3n + 1) { rotate: -1deg; }
+.amber { background: #ffd27a; } .pink { background: #f8b9c8; } .mint { background: #aee3d2; } .blue { background: #bccbfc; }
+.note :is(textarea, input) { width: 100%; background: none; font: inherit; } .note ::placeholder { color: rgb(31 39 71 / 0.68); }
+.note textarea { flex: 1; height: 88px; resize: none; } .note input { padding-top: 6px; border-top: 2px dotted rgb(31 39 71 / 0.35); font-size: 14px; font-weight: 600; }
+.pens { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.pens button:not(.stick) { width: 24px; height: 24px; } .pens [aria-pressed="true"] { box-shadow: inset 0 0 0 2px #1f2747; }
+.stick { margin-left: auto; padding: 6px 12px; white-space: nowrap; background: #1f2747; font-size: 14px; font-weight: 600; color: #fff; } .stick:hover { background: #35447f; } .stick:disabled { opacity: 0.6; }
+.corkboard form p { margin-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.hint { padding-top: 26px; font-weight: 500; }
+@media (max-width: 480px) { .corkboard ul { grid-template-columns: 1fr 1fr; gap: 14px; padding-inline: 14px; } .corkboard li:first-child { grid-column: 1 / -1; } .note { font-size: 14px; } .note :is(textarea, input) { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .cork[open] { animation: none; } }

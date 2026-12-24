@@ -152,6 +152,40 @@ html:has(.pov[open]) { overflow: hidden; }
 .game h3 { padding: 0 20px; font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: #fff; } .game p { margin: 4px 20px 16px; color: #8b9bab; }
 .store { display: inline-block; margin-left: 20px; padding: 8px 18px; border-radius: 3px; background: #67c1f5; font-weight: 600; color: #0e1924; } .store:hover { background: #8fd2f8; }
 
+/* The board stands on the desk color. A picture pixel of the pieces and the cat is --dot wide. */
+.window.chess { top: 8px; left: 20cqw; width: auto; max-height: calc(100% - 16px); }
+.chess .content { --dot: 2px; --cell: 36px; display: flex; gap: 20px; padding: 6px 20px 16px; background: #28336a; }
+.table-top { flex: none; width: calc(var(--cell) * 8); }
+.opponent { display: block; width: calc(var(--dot) * 48); height: calc(var(--dot) * 36); margin: 0 auto; background: url(../public/assets/room/opponent.png) 0 0 / 200% 500%; image-rendering: pixelated; }
+.opponent.waiting { animation: glance 4s step-end infinite; }
+.opponent.thinking { background-position-y: 25%; animation: wag 1.4s step-end infinite; }
+.opponent.moving { background-position-y: 50%; }
+.opponent.pleased { background-position-y: 75%; animation: wag 1.2s step-end infinite; }
+.opponent.sulking { background-position-y: 100%; animation: wag 1.6s step-end infinite; }
+@keyframes glance { 95% { background-position-x: 100%; } }
+@keyframes wag { 50% { background-position-x: 100%; } }
+.board { position: relative; display: grid; width: calc(var(--cell) * 8); height: calc(var(--cell) * 8); grid-template-columns: repeat(8, 1fr); overflow: hidden; touch-action: none; user-select: none; }
+.board button { position: relative; background: #a3b4e6; } .board [data-dark] { background: #6076ba; }
+.board [data-last] { background-image: linear-gradient(rgb(255 180 84 / 0.4) 0 0); } .board [data-picked] { background-image: linear-gradient(rgb(255 180 84 / 0.8) 0 0); }
+.board [data-check] { background-image: linear-gradient(rgb(200 50 43 / 0.75) 0 0); }
+.board [data-target]::after { content: ""; position: absolute; inset: 0; z-index: 2; width: calc(var(--dot) * 5); height: calc(var(--dot) * 5); margin: auto; background: #ffb454; outline: var(--dot) solid #28336a; }
+.board button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; border-radius: 0; }
+.piece, .arm { position: absolute; top: 0; left: 0; pointer-events: none; image-rendering: pixelated; transition: transform 0.35s ease-in-out; }
+.piece { z-index: 1; width: calc(var(--dot) * 17); height: calc(var(--dot) * 17); margin: calc((var(--cell) - var(--dot) * 17) / 2); background: url(../public/assets/room/pieces.png) calc(var(--type) * 20%) calc(var(--side) * 100%) / 600% 200%; transform: translate(calc(var(--x) * var(--cell)), calc(var(--y) * var(--cell))); }
+.piece.held { z-index: 4; }
+/* Pushed off the table */
+.piece.taken { animation: tumble 0.5s ease-in 0.15s both; }
+@keyframes tumble { to { translate: 40% 160%; rotate: 110deg; opacity: 0; visibility: hidden; } }
+.arm { z-index: 3; width: calc(var(--dot) * 10); height: calc(var(--dot) * 150); margin-left: calc((var(--cell) - var(--dot) * 10) / 2); background: url(../public/assets/room/paw.png) 0 0 / 100% 100%; transform: translate(calc(var(--x) * var(--cell)), calc((var(--y) + 0.7) * var(--cell) - var(--dot) * 150)); }
+.beside { display: flex; width: 190px; flex-direction: column; gap: 6px; padding-top: 20px; }
+.words { position: relative; min-height: 64px; margin-bottom: 10px; padding: 10px 14px; background: #f6f8fe; font-weight: 500; color: #1f2747; }
+.words::before { content: ""; position: absolute; top: 18px; left: -12px; width: 12px; height: 12px; background: linear-gradient(#f6f8fe 0 0) 100% 0 / 6px 100% no-repeat, linear-gradient(#f6f8fe 0 0) 0 0 / 100% 6px no-repeat; }
+.beside :is(button, a) { padding: 7px 12px; background: #39478a; text-align: left; } .beside :is(button, a):hover { background: #4a5a9f; }
+.beside button:disabled { opacity: 0.45; pointer-events: none; }
+.levels { display: flex; flex-direction: column; margin-bottom: 10px; } .levels [aria-pressed="true"] { background: #ffb454; color: #1f2747; font-weight: 600; }
+@media (min-width: 1280px) and (min-height: 820px) { .chess .content { --cell: 44px; } .beside { width: 210px; } }
+@media (min-width: 1700px) and (min-height: 980px) { .chess .content { --dot: 3px; --cell: 56px; } .beside { width: 230px; font-size: 16px; } }
+
 @container (max-width: 520px) {
   .owned { display: none; }
   .taskbar { justify-content: flex-start; padding-left: 6px; }
@@ -159,6 +193,9 @@ html:has(.pov[open]) { overflow: hidden; }
   .mixes { grid-template-columns: 1fr 1fr; } .mixes button { gap: 8px; font-size: 12px; } .mixes .mosaic { width: 44px; }
   .window[aria-label] { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
   .window .content { flex: 1; }
+  .chess .content { --cell: calc((100cqw - 24px) / 8); flex-direction: column; align-items: center; gap: 12px; padding: 6px 12px 16px; }
+  .opponent { margin: 0; } .beside { width: 100%; padding: 0; } .words { position: absolute; top: 52px; right: 12px; left: 126px; min-height: 0; margin: 0; }
+  .levels { flex-direction: row; margin: 0; } .levels button { flex: 1; text-align: center; }
 }
 @media (max-width: 639px) {
   /* The sill is out of view on a phone, so the cat sleeps on top of the monitor */
@@ -168,6 +205,7 @@ html:has(.pov[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .boot .bar span { animation: load 0.6s steps(1) both; }
-  .desktop, .start, .song, .mix, .tracks, .shelf li, .stroll, .keys, .bars i, .record, .record img, .boot .catmark { animation: none; }
+  .desktop, .start, .song, .mix, .tracks, .shelf li, .stroll, .keys, .bars i, .record, .record img, .boot .catmark, .opponent { animation: none; }
+  .piece.taken { animation-duration: 0.001ms; }
   .window { transition: none; }
 }

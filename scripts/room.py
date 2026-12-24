@@ -16,13 +16,13 @@ THEMES = {
         wall="#e3e9f7", wall_low="#d5ddf1", trim="#c3cdE8", floor="#b9c5e4", board="#aab8dc", rug="#8a9bd0", rug2="#a3b1dd",
         frame="#ffffff", frame2="#c9d3ec", desk="#4a5c9e", desk2="#35447f", case="#222c58", dark="#222c58", mid="#5d70b4", pale="#f6f8fe",
         screen="#28336a", code="#8fa6f2", code2="#ffb454", code3="#6fd3c0", hair="#262a4a", hair2="#3b4270", skin="#e0a57a", shirt="#ffffff", shirt2="#cfd8ef",
-        amber="#ffb454", amber2="#e58f2f", leaf="#5aa58c", leaf2="#3d7f70", cat="#f29a4a", cat2="#cf7430", belly="#fbd3a2", eye="#ffffff", pupil="#1f2747", sleep="#4a5b9e", lamp="#ffb454", glow=None,
+        amber="#ffb454", amber2="#e58f2f", leaf="#5aa58c", leaf2="#3d7f70", cat="#f29a4a", cat2="#cf7430", belly="#fbd3a2", eye="#ffffff", pupil="#1f2747", sleep="#4a5b9e", lamp="#ffb454", glow=None, cork="#dca873", cork2="#c08a55", paper1="#bccbfc", paper2="#f8b9c8", paper3="#aee3d2",
         sky=["#a9c4f7", "#bdd2fa", "#d3e0fb", "#e8ecfb", "#fbeadb"], sun="#ffc46b", far="#b3c3ec", near="#8ea3dc", front="#6c83c6", lit="#cfdafa", tree="#7fa9b4", rail="#56699f", cloud="#f8faff"),
     "dark": dict(
         wall="#232b54", wall_low="#1d2447", trim="#313b6c", floor="#191f40", board="#141934", rug="#303b74", rug2="#3d4a8a",
         frame="#46538f", frame2="#323d70", desk="#39478a", desk2="#28336a", case="#aebbe8", dark="#0f1430", mid="#4a5a9f", pale="#aebbe8",
         screen="#131a3c", code="#8fa6f2", code2="#ffb454", code3="#6fd3c0", hair="#12152e", hair2="#2b3160", skin="#c98d66", shirt="#c2cbea", shirt2="#8e9aca",
-        amber="#ffb454", amber2="#d9842a", leaf="#3f7d70", leaf2="#2b5a55", cat="#d98540", cat2="#a95d29", belly="#eab27a", eye="#fff3dc", pupil="#12172e", sleep="#c3cdf5", lamp="#ffe0a3", glow="#ffcf87",
+        amber="#ffb454", amber2="#d9842a", leaf="#3f7d70", leaf2="#2b5a55", cat="#d98540", cat2="#a95d29", belly="#eab27a", eye="#fff3dc", pupil="#12172e", sleep="#c3cdf5", lamp="#ffe0a3", glow="#ffcf87", cork="#87634a", cork2="#6d4d39", paper1="#8696d6", paper2="#c48aa0", paper3="#76b3a4",
         sky=["#0e1433", "#131a40", "#1a2350", "#253064", "#37407a"], sun="#f3ecd2", far="#26316a", near="#1b2451", front="#121939", lit="#ffcf87", tree="#17213f", rail="#0c1130", cloud="#2a3569"),
 }
 
@@ -153,6 +153,17 @@ def arcade(pen):
     pen.rect(350, 122, 20, 16, "desk2"); pen.rect(354, 126, 3, 6, "amber"); pen.rect(362, 126, 3, 6, "amber")
 
 
+def cork(pen):
+    """The board with notes from visitors, above the arcade machine."""
+    pen.rect(338, 11, 44, 35, "desk2"); pen.rect(340, 13, 40, 31, "cork")
+    crumbs = random.Random(5)
+    for _ in range(26):
+        pen.rect(crumbs.randrange(340, 380), crumbs.randrange(13, 44), 1, 1, "cork2")
+    for x, y, paper in ((343, 16, "code2"), (355, 15, "paper2"), (367, 17, "paper3"), (346, 30, "paper3"), (359, 29, "code2"), (369, 31, "paper1")):
+        pen.rect(x, y, 9, 10, paper); pen.rect(x + 4, y + 1, 1, 1, "#c8322b")
+        pen.rect(x + 2, y + 4, 5, 1, "desk"); pen.rect(x + 2, y + 6, 3, 1, "desk")
+
+
 def room(name, colors):
     pen = Pen((W, H), colors)
     pen.rect(0, 0, W, H, "wall"); pen.rect(0, 112, W, 34, "wall_low"); pen.rect(0, 111, W, 1, "trim")
@@ -172,6 +183,7 @@ def room(name, colors):
 
     shelf(pen)
     arcade(pen)
+    cork(pen)
 
     # Desk
     pen.rect(112, 118, 176, 5, "desk"); pen.rect(112, 123, 176, 2, "desk2")
@@ -379,6 +391,91 @@ def stroll(colors):
     sheet.save(f"{OUT}/stroll.png", optimize=True)
 
 
+PIECES = {
+    "p": ("", "", "", "", "      ##", "     ####", "     ####", "      ##", "     ####", "      ##", "      ##", "     ####", "    ######", "   ########", "   ########"),
+    "n": ("", "      # #", "     #####", "    #######", "   ##.######", "  ##########", "  ##########", "  ### ######", "      ######", "     ######", "    ######", "    ######", "    #######", "   #########", "   #########"),
+    "b": ("", "       #", "       #", "      ###", "     ##.##", "    ##.####", "    #######", "    #######", "     #####", "      ###", "     #####", "      ###", "     #####", "   #########", "   #########"),
+    "r": ("", "", "   ## ### ##", "   ## ### ##", "   #########", "   #########", "    #######", "     #####", "     #####", "     #####", "     #####", "     #####", "    #######", "   #########", "   #########"),
+    "q": ("       #", "  #   ###   #", "  #    #    #", "  ##  ###  ##", "  ##  ###  ##", "  ###########", "   #########", "   #########", "    #######", "     #####", "     #####", "     #####", "    #######", "   #########", "   #########"),
+    "k": ("       #", "     #####", "       #", "      ###", "  ###  #  ###", " ##### # #####", " #############", " #############", "  ###########", "   #########", "    #######", "    #######", "    #######", "   #########", "   #########"),
+}
+
+
+def pieces():
+    """Mine on the top row, the cat's below. A dot is a hole, the right side and the foot are a shade darker."""
+    sheet = Image.new("RGBA", (17 * 6, 17 * 2))
+    for row, (face, shade, edge) in enumerate((("#f6f8fe", "#c3cde8", "#28336a"), ("#f29a4a", "#cf7430", "#4a2413"))):
+        for column, rows in enumerate(PIECES.values()):
+            pen = Pen((17, 17), {})
+            filled = {(x + 1, y + 1) for y, line in enumerate(rows) for x, mark in enumerate(line) if mark != " "}
+            for x, y in filled:
+                for side, down in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    if (x + side, y + down) not in filled:
+                        pen.rect(x + side, y + down, 1, 1, edge)
+            for x, y in filled:
+                hole = rows[y - 1][x - 1] == "."
+                dark = (x + 1, y) not in filled or (x + 2, y) not in filled or y == 15
+                pen.rect(x, y, 1, 1, edge if hole else shade if dark else face)
+            sheet.paste(pen.image, (column * 17, row * 17))
+    sheet.save(f"{OUT}/pieces.png", optimize=True)
+
+
+def opponent(colors):
+    """The cat across the board, two frames for each mood: waiting, thinking, moving, pleased, sulking."""
+    sheet = Image.new("RGBA", (48 * 2, 36 * 5))
+    for row, mood in enumerate(("waiting", "thinking", "moving", "pleased", "sulking")):
+        for frame in range(2):
+            pen = Pen((48, 36), colors)
+            low = 1 if mood == "thinking" else 0
+            if mood == "sulking":
+                # Seen from behind, with the tail beating on the table
+                for ear in (15, 28):
+                    pen.rect(ear, 5, 5, 4, "cat"); pen.rect(ear + 1, 3, 3, 2, "cat")
+                pen.box(14, 7, 20, 14, "cat"); pen.box(10, 18, 28, 18, "cat")
+                for y in (9, 13):
+                    pen.rect(21, y, 6, 2, "cat2")
+                for y in (21, 25, 29):
+                    pen.rect(18, y, 12, 2, "cat2")
+                pen.rect(36, 32, 7, 3, "cat"); pen.rect(42, 28 if frame else 32, 3, 7 if frame else 3, "cat2")
+                sheet.paste(pen.image, (frame * 48, row * 36))
+                continue
+            tail = 13 if frame else 16
+            pen.rect(38, 30, 5, 4, "cat"); pen.box(41, tail, 4, 34 - tail, "cat"); pen.rect(41, tail, 4, 3, "cat2")
+            pen.box(10, 20, 28, 16, "cat"); pen.box(17, 21, 14, 15, "belly")
+            for y in (24, 28):
+                pen.rect(10, y, 4, 2, "cat2"); pen.rect(34, y, 4, 2, "cat2")
+            for ear in (11, 31):
+                pen.rect(ear, 3 + low, 6, 5, "cat"); pen.rect(ear + 1, 1 + low, 4, 2, "cat"); pen.rect(ear + 2, 4 + low, 2, 3, "cat2")
+            pen.box(10, 6 + low, 28, 18, "cat")
+            for x in (20, 23, 26):
+                pen.rect(x, 6 + low, 2, 4, "cat2")
+            pen.box(18, 16 + low, 12, 7, "belly"); pen.rect(23, 16 + low, 2, 1, "cat2"); pen.rect(23, 17 + low, 2, 3, "pupil")
+            for eye in (13, 29):
+                if mood == "pleased":
+                    pen.rect(eye, 14, 1, 1, "pupil"); pen.rect(eye + 1, 13, 4, 1, "pupil"); pen.rect(eye + 5, 14, 1, 1, "pupil")
+                elif mood == "waiting" and frame:
+                    pen.rect(eye, 14, 6, 1, "pupil")
+                else:
+                    pen.box(eye, 11 + low, 6, 6, "eye")
+                    # Eyes on the board while it thinks, moving from side to side
+                    pen.rect(eye + (1 + frame * 2 if mood == "thinking" else 2), 13 + low + (1 if mood != "waiting" else 0), 2, 3, "pupil")
+            if mood == "pleased":
+                pen.rect(21, 19, 6, 1, "pupil"); pen.rect(20, 18, 1, 1, "pupil"); pen.rect(27, 18, 1, 1, "pupil")
+            # Paws on the edge of the table
+            pen.box(13, 31, 8, 5, "cat"); pen.rect(15, 34, 1, 2, "cat2"); pen.rect(18, 34, 1, 2, "cat2")
+            if mood != "moving":
+                pen.box(27, 31, 8, 5, "cat"); pen.rect(29, 34, 1, 2, "cat2"); pen.rect(32, 34, 1, 2, "cat2")
+            sheet.paste(pen.image, (frame * 48, row * 36))
+    sheet.save(f"{OUT}/opponent.png", optimize=True)
+    # The arm that reaches over the board, long enough for the far side
+    arm = Pen((10, 150), colors)
+    arm.rect(1, 0, 8, 144, "cat")
+    for y in range(4, 140, 9):
+        arm.rect(1, y, 8, 2, "cat2")
+    arm.box(0, 141, 10, 9, "cat"); arm.rect(3, 147, 1, 3, "cat2"); arm.rect(6, 147, 1, 3, "cat2")
+    arm.save("paw")
+
+
 for theme, theme_colors in THEMES.items():
     outside(theme, theme_colors)
     room(theme, theme_colors)
@@ -388,3 +485,5 @@ for theme, theme_colors in THEMES.items():
     pov(theme, theme_colors)
     keys(theme, theme_colors)
 stroll(THEMES["light"])
+pieces()
+opponent(THEMES["light"])
