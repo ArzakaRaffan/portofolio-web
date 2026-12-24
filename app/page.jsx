@@ -74,9 +74,12 @@ export default function Home() {
           <Section id="recognition" title="Recognition">
             <ul>
               {highlights.map((h) => (
-                <li key={h.label} className="row">
-                  <h3 className="font-semibold tracking-[-0.015em]">{h.url ? <Out href={h.url}>{h.label}</Out> : h.label}</h3>
-                  <p className="text-soft">{h.kind}, {h.meta}</p>
+                <li key={h.label} className="row flex items-start gap-5">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold tracking-[-0.015em]">{h.url ? <Out href={h.url}>{h.label}</Out> : h.label}</h3>
+                    <p className="text-soft">{h.kind}, {h.meta}</p>
+                  </div>
+                  <Sprite name={h.figure} />
                 </li>
               ))}
             </ul>

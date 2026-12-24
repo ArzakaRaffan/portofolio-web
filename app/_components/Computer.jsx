@@ -156,7 +156,7 @@ export default function Computer({ room, onLeave }) {
     <dialog ref={dialog} aria-label="My computer" className="pov" onCancel={(e) => { e.preventDefault(); leave(); }}>
       <div ref={chair} className="chair">
         <div className="scene"><View><i className="display" /><i className="glow" /><i className="me" /></View></div>
-        <i className="table near" />
+        <div className="table near"><i className="keys" /></div>
         <div className="monitor near">
           <div className="screen">
             {booted ? <Desktop onLeave={leave} /> : (

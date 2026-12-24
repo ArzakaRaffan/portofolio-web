@@ -2,6 +2,7 @@
 
 One unit is one pixel of the PNG, the page shows it at twice that size.
 """
+import colorsys
 import random
 
 from PIL import Image, ImageDraw
@@ -293,26 +294,63 @@ def cat(name, colors):
 
 
 def pov(name, colors):
-    """The desk from my chair, in front of the screen: its stand, the keyboard, a mug and my hands."""
+    """The desk from my chair, in front of the screen: its stand, a mug, a mouse, a gamepad, headphones and a cactus."""
     pen = Pen((250, 46), colors)
     pen.rect(0, 4, 250, 42, "desk"); pen.rect(0, 4, 250, 1, "mid")
     for x, y, w in ((46, 14, 20), (10, 38, 26), (186, 10, 26), (214, 34, 28)):
         pen.rect(x, y, w, 1, "desk2")
     pen.rect(116, 14, 18, 14, "case"); pen.rect(116, 14, 18, 2, "desk2"); pen.box(100, 26, 50, 4, "case")
-    # Keyboard
-    pen.box(86, 32, 78, 14, "dark"); pen.rect(87, 33, 76, 13, "desk2")
-    for row in range(3):
-        for key in range(14):
-            pen.rect(89 + key * 5 + row % 2, 34 + row * 4, 4, 3, "amber" if (row, key) == (0, 0) else "pale")
+    # Mat under the keyboard and the mouse
+    pen.box(78, 30, 114, 17, "rug"); pen.rect(79, 31, 112, 1, "rug2")
     pen.box(174, 32, 11, 14, "pale"); pen.rect(179, 33, 1, 4, "trim")
     # Mug with a cat on it
     pen.box(16, 12, 17, 18, "pale"); pen.rect(33, 16, 4, 2, "pale"); pen.rect(35, 18, 2, 6, "pale"); pen.rect(33, 24, 4, 2, "pale"); pen.rect(18, 13, 13, 2, "cat2")
     pen.rect(20, 19, 9, 6, "cat"); pen.rect(20, 17, 2, 2, "cat"); pen.rect(27, 17, 2, 2, "cat"); pen.rect(22, 21, 1, 2, "pupil"); pen.rect(26, 21, 1, 2, "pupil")
-    for sleeve, hand, thumb in ((90, 94, 105), (144, 142, 140)):
-        pen.box(sleeve, 43, 17, 3, "shirt"); pen.box(hand, 38, 14, 6, "skin"); pen.box(thumb, 41, 5, 3, "skin")
-        for finger in range(4):
-            pen.rect(hand + 1 + finger * 3, 36, 2, 3, "skin")
+    # Gamepad
+    pen.box(46, 30, 28, 10, "pale"); pen.box(46, 33, 8, 11, "pale"); pen.box(66, 33, 8, 11, "pale"); pen.rect(54, 39, 12, 1, "trim")
+    pen.rect(49, 34, 5, 1, "pupil"); pen.rect(51, 32, 1, 5, "pupil"); pen.box(54, 35, 4, 4, "mid"); pen.box(62, 35, 4, 4, "mid"); pen.rect(58, 32, 4, 1, "amber")
+    for x, y, color in ((69, 32, "leaf"), (67, 34, "code"), (71, 34, "cat"), (69, 36, "amber")):
+        pen.rect(x, y, 1, 1, color)
+    # Headphones
+    pen.oval(200, 23, 24, 22, "dark"); pen.oval(203, 26, 18, 18, "desk"); pen.rect(200, 37, 24, 9, "desk")
+    for x, pad in ((198, 203), (219, 217)):
+        pen.box(x, 33, 7, 11, "amber"); pen.box(pad, 34, 4, 9, "dark")
+    # Cactus
+    pen.box(230, 3, 7, 15, "leaf"); pen.box(225, 7, 4, 6, "leaf"); pen.rect(228, 11, 2, 2, "leaf"); pen.box(238, 5, 4, 6, "leaf"); pen.rect(237, 9, 2, 2, "leaf")
+    for x, y in ((232, 6), (234, 9), (232, 12), (226, 9), (240, 7)):
+        pen.rect(x, y, 1, 1, "leaf2")
+    pen.rect(232, 1, 3, 2, "code2"); pen.box(226, 16, 15, 4, "cat"); pen.rect(228, 20, 11, 7, "cat"); pen.rect(228, 20, 11, 1, "cat2")
     pen.save(f"pov-{name}")
+
+
+def keys(name, colors):
+    """The keyboard with its lights moving along, and my hands: the top row types, the bottom row rests."""
+    presses = [0, 5, 2, 7, 3, 4, 1, 6, 2, 5, 0, 7]
+    sheet = Image.new("RGBA", (82 * len(presses), 16 * 2))
+    for row in range(2):
+        for frame, press in enumerate(presses):
+            pen = Pen((250, 46), colors)
+
+            def light(x):
+                red, green, blue = colorsys.hsv_to_rgb(((x - 84) / 82 - frame / len(presses)) % 1, 0.62, 1)
+                return tuple(round(part * 255) for part in (red, green, blue))
+
+            pen.box(86, 32, 78, 14, "dark")
+            for x in range(87, 163):
+                pen.rect(x, 31, 1, 1, (*light(x), 120))
+            for line in range(3):
+                for key in range(14):
+                    x = 89 + key * 5 + line % 2
+                    pen.rect(x, 34 + line * 4, 4, 3, light(x))
+            for side, (sleeve, hand, thumb) in enumerate(((90, 94, 105), (144, 142, 140))):
+                pen.box(sleeve, 43, 17, 3, "shirt"); pen.box(hand, 38, 14, 6, "skin"); pen.box(thumb, 41, 5, 3, "skin")
+                for finger in range(4):
+                    x, down = hand + 1 + finger * 3, row == 0 and press == side * 4 + finger
+                    if down:
+                        pen.rect(89 + (x - 89) // 5 * 5, 34, 4, 3, "#ffffff")
+                    pen.rect(x, 37 if down else 36, 2, 3, "skin")
+            sheet.paste(pen.image.crop((84, 30, 166, 46)), (frame * 82, row * 16))
+    sheet.save(f"{OUT}/keys-{name}.png", optimize=True)
 
 
 def stroll(colors):
@@ -348,4 +386,5 @@ for theme, theme_colors in THEMES.items():
     me(theme, theme_colors)
     cat(theme, theme_colors)
     pov(theme, theme_colors)
+    keys(theme, theme_colors)
 stroll(THEMES["light"])
