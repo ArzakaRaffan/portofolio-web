@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Out, track } from "./ui";
-import { games, recentlyWatched, shelves, spotifyProfile, watched, watchingNow } from "@/lib/desktop";
+import { games, recentlyWatched, reviews, shelves, spotifyProfile, wallpapers, watched, watchingNow } from "@/lib/desktop";
 import { playlists } from "@/lib/songs";
 
 const picture = (cover) => `https://i.scdn.co/image/${cover}`;
@@ -86,11 +86,36 @@ export function Spotify() {
   );
 }
 
-const Poster = ({ title, year, poster, url }) => (
-  <a href={url} target="_blank" rel="noopener noreferrer" title={`${title} (${year})`}><img src={`/assets/posters/${poster}.webp`} alt={`${title} (${year})`} /></a>
-);
+const Poster = ({ title, year, poster, url, onRead }) => {
+  const picture = <img src={`/assets/posters/${poster}.webp`} alt={`${title} (${year})`} />;
+  return reviews[title]
+    ? <button type="button" onClick={() => onRead(title)} {...track("Open review", title)}>{picture}</button>
+    : <a href={url} target="_blank" rel="noopener noreferrer" title={`${title} (${year})`}>{picture}</a>;
+};
+
+const Cell = ({ title }) => {
+  const i = watched.indexOf(title);
+  return <i role="img" aria-label={title} title={title} style={{ backgroundPosition: `${(i % 12) / 11 * 100}% ${Math.floor(i / 12) / 3 * 100}%` }} />;
+};
+
+function Review({ title, onClose }) {
+  const { stars, film, words } = reviews[title];
+  return (
+    <aside key={title} className="review" role="status">
+      <Cell title={title} />
+      <div>
+        <h3>{title}</h3>
+        <p className="stars" role="img" aria-label={`${stars} out of 5 stars`}>{"\u2605".repeat(stars)}{stars % 1 > 0 && "\u00bd"}</p>
+        {words && <blockquote>{words}</blockquote>}
+        <Out href={`https://letterboxd.com/arzakaraffan/film/${film}/`}>{words ? "On Letterboxd" : "Read it on Letterboxd"}</Out>
+      </div>
+      <button type="button" onClick={onClose} aria-label="Close the review"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" /></svg></button>
+    </aside>
+  );
+}
 
 export function Netflix() {
+  const [read, setRead] = useState(null);
   return (
     <>
       <div className="shelf">
@@ -104,16 +129,19 @@ export function Netflix() {
       {shelves.map(({ heading, titles }) => (
         <div key={heading} className="shelf">
           <h3>{heading}</h3>
-          <ul>{titles.map((entry) => <li key={entry.title}><Poster {...entry} /></li>)}</ul>
+          <ul>{titles.map((entry) => <li key={entry.title}><Poster {...entry} onRead={setRead} /></li>)}</ul>
         </div>
       ))}
       <div className="shelf">
-        <h3>Movies I have watched</h3>
+        <h3>Movies I have watched <span>The ones with a star have my review</span></h3>
         <ul className="watched">
-          {watched.map((title, i) => <li key={title}><i role="img" aria-label={title} title={title} style={{ backgroundPosition: `${(i % 12) / 11 * 100}% ${Math.floor(i / 12) / 3 * 100}%` }} /></li>)}
+          {watched.map((title) => (
+            <li key={title}>{reviews[title] ? <button type="button" onClick={() => setRead(title)} {...track("Open review", title)}><Cell title={title} /></button> : <Cell title={title} />}</li>
+          ))}
         </ul>
       </div>
       <p className="credit">Posters from <Out href="https://letterboxd.com/arzakaraffan/">Letterboxd</Out>, <Out href="https://www.tvmaze.com">TVmaze</Out> and <Out href="https://en.wikipedia.org">Wikipedia</Out></p>
+      {read && <Review title={read} onClose={() => setRead(null)} />}
     </>
   );
 }
@@ -148,6 +176,22 @@ export function Steam() {
           </ul>
         </div>
       )}
+    </>
+  );
+}
+
+export function Settings({ wallpaper, onWallpaper, onSleep }) {
+  return (
+    <>
+      <h3>Wallpaper</h3>
+      <ul className="papers">
+        {Object.entries(wallpapers).map(([key, name]) => (
+          <li key={key}><button type="button" aria-pressed={key === wallpaper} onClick={() => onWallpaper(key)}><i data-wallpaper={key} />{name}</button></li>
+        ))}
+      </ul>
+      <h3>Screen saver</h3>
+      <p>The cat takes over after two minutes without you.</p>
+      <button type="button" className="preview" onClick={onSleep}>Try it now</button>
     </>
   );
 }

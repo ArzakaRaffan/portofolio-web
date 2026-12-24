@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Netflix, Spotify, Steam } from "./Apps";
+import { Netflix, Settings, Spotify, Steam } from "./Apps";
 import { Chess } from "./Chess";
+import { Terminal } from "./Terminal";
 import { View } from "./View";
 import { track } from "./ui";
 import { logos } from "@/lib/logos";
 import "../computer.css";
 
-const APPS = { Spotify, Netflix, Steam, Chess };
+const APPS = { Spotify, Netflix, Steam, Chess, Terminal, Settings };
+const IDLE = 2 * 60 * 1000; // until the screen saver starts
 
 const CatMark = () => (
   <svg viewBox="0 0 12 10" className="catmark" aria-hidden="true">
@@ -32,7 +34,22 @@ function Clock() {
   );
 }
 
-function Window({ app, order, hidden, onFront, onHide, onClose }) {
+/** The cat naps its way across the screen until you touch something. */
+function Saver({ onWake }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const before = document.activeElement;
+    ref.current.focus();
+    return () => before.focus();
+  }, []);
+  return (
+    <button ref={ref} type="button" className="saver" aria-label="Wake the computer" onClick={onWake} onKeyDown={(e) => { e.preventDefault(); onWake(); }}>
+      <span className="across"><span className="along"><i /></span></span>
+    </button>
+  );
+}
+
+function Window({ app, order, hidden, desk, onFront, onHide, onClose }) {
   const ref = useRef(null);
   const grab = useRef(null);
   const [at, setAt] = useState(null);
@@ -66,7 +83,7 @@ function Window({ app, order, hidden, onFront, onHide, onClose }) {
         <button type="button" onClick={onHide} aria-label={`Minimize ${app}`}><svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg></button>
         <button type="button" onClick={close} aria-label={`Close ${app}`} className="close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" /></svg></button>
       </header>
-      <div className="content"><Content /></div>
+      <div className="content"><Content {...desk} /></div>
     </section>
   );
 }
@@ -76,6 +93,18 @@ function Desktop({ onLeave }) {
   const [open, setOpen] = useState([]);
   const [hidden, setHidden] = useState([]);
   const [menu, setMenu] = useState(false);
+  const [asleep, setAsleep] = useState(false);
+  const [wallpaper, setWallpaper] = useState(() => localStorage.getItem("wallpaper") ?? "suit");
+
+  useEffect(() => {
+    if (asleep) return;
+    let timer;
+    const restart = () => { clearTimeout(timer); timer = setTimeout(() => setAsleep(true), IDLE); };
+    const signs = ["pointermove", "pointerdown", "keydown", "wheel"];
+    signs.forEach((sign) => addEventListener(sign, restart));
+    restart();
+    return () => { clearTimeout(timer); signs.forEach((sign) => removeEventListener(sign, restart)); };
+  }, [asleep]);
 
   const show = (app) => {
     setOpen((apps) => [...apps.filter((name) => name !== app), app]);
@@ -85,9 +114,15 @@ function Desktop({ onLeave }) {
   const hide = (app) => setHidden((apps) => [...apps, app]);
   const close = (app) => setOpen((apps) => apps.filter((name) => name !== app));
   const front = open.filter((app) => !hidden.includes(app)).at(-1);
+  // What the apps may do with the computer itself
+  const desk = {
+    apps: Object.keys(APPS), onOpen: show, onLeave,
+    wallpaper, onWallpaper: (key) => { localStorage.setItem("wallpaper", key); setWallpaper(key); },
+    onSleep: () => setAsleep(true),
+  };
 
   return (
-    <div className="desktop" onPointerDown={(e) => { if (!e.target.closest(".start, .paw")) setMenu(false); }}>
+    <div className="desktop" data-wallpaper={wallpaper} onPointerDown={(e) => { if (!e.target.closest(".start, .paw")) setMenu(false); }}>
       <div className="space">
         <ul className="icons">
           {Object.keys(APPS).map((app) => (
@@ -97,7 +132,7 @@ function Desktop({ onLeave }) {
         <i className="stroll" />
         {/* Fixed order, so bringing one forward does not rebuild it */}
         {Object.keys(APPS).filter((app) => open.includes(app)).map((app) => (
-          <Window key={app} app={app} order={open.indexOf(app)} hidden={hidden.includes(app)} onFront={() => app !== front && show(app)} onHide={() => hide(app)} onClose={() => close(app)} />
+          <Window key={app} app={app} order={open.indexOf(app)} hidden={hidden.includes(app)} desk={desk} onFront={() => app !== front && show(app)} onHide={() => hide(app)} onClose={() => close(app)} />
         ))}
         {menu && (
           <div className="start">
@@ -114,6 +149,7 @@ function Desktop({ onLeave }) {
         ))}
         <Clock />
       </div>
+      {asleep && <Saver onWake={() => setAsleep(false)} />}
     </div>
   );
 }
