@@ -1,13 +1,15 @@
 import { CopyEmail } from "./_components/CopyEmail";
-import { DayNight } from "./_components/DayNight";
+import { Header } from "./_components/Header";
+import { PostList } from "./_components/PostList";
 import { Projects } from "./_components/Projects";
 import { Room } from "./_components/Room";
 import { Sprite } from "./_components/Sprite";
 import { Out, Section } from "./_components/ui";
 import { experience, highlights, profile, toolkit } from "@/lib/data";
 import { logos } from "@/lib/logos";
+import { published } from "@/lib/posts";
 
-const LINKS = [["Projects", "#projects"], ["Experience", "#experience"], ["Games", profile.gamesUrl], ["Contact", "#contact"]];
+export const revalidate = 3600;
 
 function Job({ job }) {
   return (
@@ -30,18 +32,11 @@ function Job({ job }) {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const posts = await published();
   return (
     <div className="mx-auto w-full max-w-[848px] px-5 sm:px-6">
-      <header className="flex items-center justify-between py-6 text-[15px] font-medium">
-        <a href="#" className="hidden font-semibold sm:block">{profile.short}</a>
-        <nav aria-label="Main" className="w-full sm:w-auto">
-          <ul className="flex items-center justify-between gap-2 max-[359px]:text-[13px] sm:gap-7">
-            {LINKS.map(([label, href]) => <li key={label}><a href={href} className="nav-link">{label}</a></li>)}
-            <li><DayNight /></li>
-          </ul>
-        </nav>
-      </header>
+      <Header blog={posts.length > 0} />
 
       <main>
         <div className="pb-9 pt-8 sm:pt-12">
@@ -69,6 +64,13 @@ export default function Home() {
             </span>
           </a>
         </Section>
+
+        {posts.length > 0 && (
+          <Section id="blog" title="Blog">
+            <PostList posts={posts.slice(0, 3)} />
+            {posts.length > 3 && <p className="mt-4"><a href="/blog" className="link">All {posts.length} posts</a></p>}
+          </Section>
+        )}
 
         <div className="sm:grid sm:grid-cols-2 sm:gap-x-12">
           <Section id="recognition" title="Recognition">
@@ -114,9 +116,9 @@ export default function Home() {
             <h2 className="text-[24px] font-semibold tracking-[-0.03em]">Say hello</h2>
             <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>
           </div>
-          <p className="flex flex-wrap gap-x-5 gap-y-2 sm:ml-auto">
+          <p className="flex flex-wrap gap-x-5 sm:ml-auto">
             <CopyEmail />
-            {profile.socials.map((s) => <Out key={s.label} href={s.url}>{s.label}</Out>)}
+            {profile.socials.map((s) => <Out key={s.label} href={s.url} className="link py-1.5">{s.label}</Out>)}
             {profile.cv && <Out href={profile.cv} data-umami-event="Open CV">CV</Out>}
           </p>
         </div>
