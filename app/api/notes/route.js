@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 const SHOWN = 60;
 const PER_DAY = 3; // notes from one visitor
-const WAITING = 200; // unread notes before the board stops taking new ones
+const ALL_PER_DAY = 200; // from everybody together, in case somebody floods the board
 
 let table = null;
 async function database() {
@@ -16,7 +16,7 @@ async function database() {
     words text NOT NULL,
     name text NOT NULL,
     paper text NOT NULL,
-    approved boolean NOT NULL DEFAULT false,
+    approved boolean NOT NULL,
     sender text NOT NULL,
     written timestamptz NOT NULL DEFAULT now()
   )`;
@@ -37,18 +37,18 @@ const closed = (error) => {
 
 const tidy = (text) => (typeof text === "string" ? text.replace(/[\p{C}\s]+/gu, " ").trim() : "");
 
-/** The notes I have approved, newest first. */
+/** The newest notes. Setting `approved` to false in the table hides one. */
 export async function GET() {
   try {
     const sql = await database();
     const notes = await sql`SELECT id, words, name, paper FROM notes WHERE approved ORDER BY id DESC LIMIT ${SHOWN}`;
-    return Response.json({ notes }, { headers: { "Cache-Control": "public, s-maxage=60" } });
+    return Response.json({ notes }, { headers: { "Cache-Control": "public, s-maxage=10" } });
   } catch (error) {
     return closed(error);
   }
 }
 
-/** A new note. It waits for me to set `approved` in the table. */
+/** A new note, on the board right away. */
 export async function POST(request) {
   // Only JSON: other sites can not send that without asking first
   if (!request.headers.get("content-type")?.startsWith("application/json")) return Response.json({ error: "json" }, { status: 415 });
@@ -61,10 +61,10 @@ export async function POST(request) {
     // Enough to count somebody's notes, without keeping their address
     const address = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-real-ip") ?? "";
     const sender = createHmac("sha256", process.env.DATABASE_URL).update(address).digest("hex");
-    const added = await sql`INSERT INTO notes (words, name, paper, sender)
-      SELECT ${words}, ${name}, ${body.paper}, ${sender}
+    const added = await sql`INSERT INTO notes (words, name, paper, approved, sender)
+      SELECT ${words}, ${name}, ${body.paper}, true, ${sender}
       WHERE (SELECT count(*) FROM notes WHERE sender = ${sender} AND written > now() - interval '1 day') < ${PER_DAY}
-        AND (SELECT count(*) FROM notes WHERE NOT approved) < ${WAITING}
+        AND (SELECT count(*) FROM notes WHERE written > now() - interval '1 day') < ${ALL_PER_DAY}
       RETURNING id, words, name, paper`;
     return added.length ? Response.json({ note: added[0] }, { status: 201 }) : Response.json({ error: "enough" }, { status: 429 });
   } catch (error) {

@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess as Rules } from "chess.js";
 
 const LEVELS = {
-  Kitten: { depth: 1, slips: 120 },
-  "House cat": { depth: 2, slips: 40 },
-  "Street cat": { depth: 4, slips: 0 },
+  Kitten: { depth: 1, slips: 120, naps: 0.4 },
+  "House cat": { depth: 1, slips: 120, naps: 0.1 },
+  "Street cat": { depth: 2, slips: 40, naps: 0 },
 };
 const TYPES = "pnbrqk"; // the order in the picture
 const NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
