@@ -176,6 +176,8 @@ export default function Computer({ room, onLeave }) {
   useLayoutEffect(() => {
     const element = dialog.current;
     element.showModal();
+    // Otherwise the first button gets it, which is the cat
+    element.focus();
     const flight = fly("normal");
     // A filled animation would keep the last frame and hide later measurements
     flight.onfinish = () => flight.cancel();
@@ -190,7 +192,7 @@ export default function Computer({ room, onLeave }) {
   };
 
   return (
-    <dialog ref={dialog} aria-label="My computer" className="pov" onCancel={(e) => { e.preventDefault(); leave(); }}>
+    <dialog ref={dialog} tabIndex={-1} aria-label="My computer" className="pov" onCancel={(e) => { e.preventDefault(); leave(); }}>
       <div ref={chair} className="chair">
         <div className="scene"><View><i className="display" /><i className="glow" /><i className="me" /></View></div>
         <div className="table near"><i className="keys" /></div>

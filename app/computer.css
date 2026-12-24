@@ -1,6 +1,7 @@
 /* The room seen from the chair. The scene is the one in globals.css, at a bigger unit. */
 .pov { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: clip; background: none; color: #edf0fb; }
 .pov::backdrop { background: none; }
+.pov:focus { outline: none; }
 html:has(.pov[open]) { overflow: hidden; }
 .chair { --u: max(100vw / 250, 100dvh / 156); position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .chair .scene { --u: inherit; position: absolute; left: calc(50vw - var(--u) * 200); bottom: calc(var(--u) * -12); }
@@ -238,7 +239,7 @@ html:has(.pov[open]) { overflow: hidden; }
   .shelf .watched { grid-template-columns: repeat(6, 1fr); }
   .mixes { grid-template-columns: 1fr 1fr; } .mixes button { gap: 8px; font-size: 12px; } .mixes .mosaic { width: 44px; }
   .window[aria-label] { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
-  .window .content { flex: 1; }
+  .window .content { flex: 1; height: auto; }
   .chess .content { --cell: calc((100cqw - 24px) / 8); flex-direction: column; align-items: center; gap: 12px; padding: 6px 12px 16px; }
   .opponent { margin: 0; } .beside { width: 100%; padding: 0; } .words { position: absolute; top: 52px; right: 12px; left: 126px; min-height: 0; margin: 0; }
   .levels { flex-direction: row; margin: 0; } .levels button { flex: 1; text-align: center; }
@@ -248,10 +249,23 @@ html:has(.pov[open]) { overflow: hidden; }
   .monitor { height: calc(100dvh - var(--u) * 56); }
   .chair .cat { top: calc(var(--u) * -5); left: calc(var(--u) * 180); }
   .chair .pet { top: calc(var(--u) * 17); left: calc(var(--u) * 182); }
+  /* With an app open you lean in: the monitor takes everything below the button */
+  .monitor { transition: height 0.35s ease, bottom 0.35s ease; }
+  .monitor:has(.window:not([hidden])) { bottom: 0; height: calc(100dvh - 60px); }
+}
+/* A phone on its side: the monitor next to the button, as high as it gets */
+@media (max-height: 500px) {
+  .monitor { bottom: 0; left: 8px; width: calc(100vw - 180px); height: calc(100dvh - 8px); }
+  .brand { display: none; } .monitor { padding-bottom: calc(var(--u) * 2); }
+  .window[aria-label] { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
+  .window .content { flex: 1; height: auto; }
+  /* The whole board fits, so the cat watches from the side */
+  .chess .content { --cell: calc((100dvh - 130px) / 8); padding: 10px 20px; }
+  .chess .beside { padding-top: 0; } .opponent { position: absolute; right: 20px; bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .boot .bar span { animation: load 0.6s steps(1) both; }
   .desktop, .start, .song, .mix, .tracks, .shelf li, .stroll, .keys, .bars i, .record, .record img, .boot .catmark, .opponent, .across, .along, .saver i { animation: none; }
   .piece.taken { animation-duration: 0.001ms; }
-  .window { transition: none; }
+  .window, .monitor { transition: none; }
 }
