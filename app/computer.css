@@ -6,6 +6,11 @@ html:has(.pov[open]) { overflow: hidden; }
 .chair .scene { --u: inherit; position: absolute; left: calc(50vw - var(--u) * 200); bottom: calc(var(--u) * -12); }
 .table { position: absolute; bottom: 0; left: calc(50vw - var(--u) * 125); width: calc(var(--u) * 250); height: calc(var(--u) * 46); background: url(../public/assets/room/pov-light.png) 0 0 / 100% 100%; image-rendering: pixelated; }
 [data-theme="dark"] .table { background-image: url(../public/assets/room/pov-dark.png); }
+/* The lights always move. The hands type (top row of the picture), then rest (bottom row). */
+.keys { position: absolute; bottom: 0; left: calc(var(--u) * 84); width: calc(var(--u) * 82); height: calc(var(--u) * 16); background: url(../public/assets/room/keys-light.png) 0 0 / 1200% 200%; image-rendering: pixelated; animation: lights 3s steps(12) infinite, typing 15s step-end infinite; }
+[data-theme="dark"] .keys { background-image: url(../public/assets/room/keys-dark.png); }
+@keyframes lights { to { background-position-x: 109.0909%; } }
+@keyframes typing { 0%, 45% { background-position-y: 0; } 32%, 80% { background-position-y: 100%; } }
 
 .monitor { --room: calc(100dvh - var(--u) * 24 - 9dvh); --wide: min(94vw, max(66vw, var(--u) * 100), var(--room) * 1.55); --p: calc(var(--u) * 1);
   position: absolute; bottom: calc(var(--u) * 24); left: calc(50vw - var(--wide) / 2); width: var(--wide); height: calc(var(--wide) / 1.55); display: flex; flex-direction: column; padding: calc(var(--u) * 2) calc(var(--u) * 2) 0; background: #222c58;
@@ -163,6 +168,6 @@ html:has(.pov[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .boot .bar span { animation: load 0.6s steps(1) both; }
-  .desktop, .start, .song, .mix, .tracks, .shelf li, .stroll, .bars i, .record, .record img, .boot .catmark { animation: none; }
+  .desktop, .start, .song, .mix, .tracks, .shelf li, .stroll, .keys, .bars i, .record, .record img, .boot .catmark { animation: none; }
   .window { transition: none; }
 }
