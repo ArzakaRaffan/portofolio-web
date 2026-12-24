@@ -1,6 +1,7 @@
 /* The room seen from the chair. The scene is the one in globals.css, at a bigger unit. */
 .pov { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: clip; background: none; color: #edf0fb; }
 .pov::backdrop { background: none; }
+.pov:focus { outline: none; }
 html:has(.pov[open]) { overflow: hidden; }
 .chair { --u: max(100vw / 250, 100dvh / 156); position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .chair .scene { --u: inherit; position: absolute; left: calc(50vw - var(--u) * 200); bottom: calc(var(--u) * -12); }
@@ -32,7 +33,14 @@ html:has(.pov[open]) { overflow: hidden; }
 .boot .tip { margin-top: 12px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: #9aa4c6; }
 @keyframes load { from { transform: scaleX(0); } }
 
-.desktop { position: absolute; inset: 0; display: flex; flex-direction: column; background: url(../public/assets/room/wallpaper.webp) center / cover; animation: appear 0.4s; }
+.desktop { position: absolute; inset: 0; display: flex; flex-direction: column; animation: appear 0.4s; }
+[data-wallpaper] { background: center / cover; }
+[data-wallpaper="suit"] { background-image: url(../public/assets/room/wallpaper.webp); }
+/* The view from my window, moved so that Monas stays in sight */
+[data-wallpaper="day"], [data-wallpaper="night"] { background-position: 4% 100%; image-rendering: pixelated; }
+[data-wallpaper="day"] { background-image: url(../public/assets/room/outside-light.png); }
+[data-wallpaper="night"] { background-image: url(../public/assets/room/outside-dark.png); }
+[data-wallpaper="paws"] { background: #28336a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 48 48' fill='%2335447f' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M7 7h2v1h1v1h4V8h1V7h2v3h1v6h-1v1H7v-1H6v-6h1zM9 12v2h1v-2zM14 12v2h1v-2z'/%3E%3Cpath fill-rule='evenodd' d='M31 31h2v1h1v1h4v-1h1v-1h2v3h1v6h-1v1H31v-1h-1v-6h1zM33 36v2h1v-2zM38 36v2h1v-2z'/%3E%3C/svg%3E"); }
 @keyframes appear { from { opacity: 0; } }
 .space { position: relative; flex: 1; min-height: 0; overflow: clip; }
 .logo { flex: none; width: 18px; height: 18px; }
@@ -130,8 +138,17 @@ html:has(.pov[open]) { overflow: hidden; }
 .shelf .tall { flex: 0.6667 1 0; } .shelf .wide { flex: 1.7778 1 0; } .shelf .wide img { aspect-ratio: 16 / 9; }
 .shelf .now img { aspect-ratio: 12 / 5; }
 .shelf .watched { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
-.watched i { display: block; aspect-ratio: 2 / 3; border-radius: 3px; background: url(../public/assets/posters/watched.webp) 0 0 / 1200% 400%; }
+:is(.watched, .review) i { display: block; aspect-ratio: 2 / 3; border-radius: 3px; background: url(../public/assets/posters/watched.webp) 0 0 / 1200% 400%; }
 .shelf a:hover img { outline: 2px solid #fff; outline-offset: -2px; }
+.shelf h3 span { margin-left: 6px; font-size: 12px; font-weight: 400; color: #a7a7a7; }
+.shelf button { position: relative; display: block; width: 100%; } .shelf button:hover :is(img, i) { outline: 2px solid #fff; outline-offset: -2px; }
+.watched button::after { content: "\2605"; position: absolute; right: 2px; bottom: 2px; padding: 2px 3px; border-radius: 2px; background: #121212; font-size: 9px; line-height: 1; color: #ffb454; }
+.review { position: sticky; bottom: -16px; display: flex; gap: 14px; margin: 16px 0 -16px; padding: 16px 48px 16px 20px; border-top: 1px solid #343a4f; background: #1c1c1c; animation: rise 0.2s; }
+.review i { flex: none; align-self: flex-start; width: 72px; }
+.review h3 { font-size: 16px; font-weight: 700; } .stars { letter-spacing: 0.08em; color: #ffb454; } .review blockquote { margin: 4px 0 8px; }
+.review a { font-size: 13px; color: #a7a7a7; text-decoration: underline; text-underline-offset: 3px; }
+.review button { position: absolute; top: 8px; right: 8px; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 4px; } .review button:hover { background: #343434; }
+.review svg { width: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 .credit { margin-top: 16px; padding: 0 20px; font-size: 12px; color: #a7a7a7; } .credit a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* The blues of the Steam library */
@@ -187,13 +204,42 @@ html:has(.pov[open]) { overflow: hidden; }
 @media (min-width: 1280px) and (min-height: 820px) { .chess .content { --cell: 44px; } .beside { width: 210px; } }
 @media (min-width: 1700px) and (min-height: 980px) { .chess .content { --dot: 3px; --cell: 56px; } .beside { width: 230px; font-size: 16px; } }
 
+.window.terminal { top: 44px; left: 22cqw; } .window.settings { top: 60px; left: 30cqw; width: min(440px, 60cqw); }
+.terminal .content { height: 340px; padding: 14px 16px; background: #0d1122; font: 13px/1.6 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; color: #cfd8ef; cursor: text; }
+.shell { min-height: 100%; }
+.prompt { color: #ffb454; }
+.answer { padding-bottom: 10px; white-space: pre-wrap; overflow-wrap: anywhere; animation: appear 0.2s; }
+.answer div { display: grid; grid-template-columns: 22ch 1fr; gap: 0 2ch; } .answer dt { color: #6fd3c0; }
+.answer a { color: #8fa6f2; } .answer button { margin-right: 1.5ch; color: #6fd3c0; text-decoration: underline; text-decoration-color: #3d7f70; text-underline-offset: 3px; } .answer button:hover { color: #fff; }
+.shell form { display: flex; gap: 1ch; white-space: nowrap; }
+.shell input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: inherit; caret-color: #ffb454; outline: none; }
+
+.settings .content { background: #1c2030; } .settings h3 { margin-bottom: 10px; font-weight: 600; } .settings p { margin-bottom: 12px; color: #aebbe8; }
+.papers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.papers button { width: 100%; font-size: 13px; text-align: left; }
+.papers i { display: block; aspect-ratio: 1.6; margin-bottom: 6px; border-radius: 4px; outline: 1px solid #343a4f; } .papers button:hover i { outline: 2px solid #aebbe8; }
+.papers [aria-pressed="true"] i { outline: 2px solid #f29a4a; } .papers [data-wallpaper="paws"] { background-size: 48px; }
+.preview { padding: 7px 14px; border-radius: 6px; background: #35447f; } .preview:hover { background: #4a5a9f; }
+
+/* Slow, and at a different pace each way, so the path hardly repeats */
+.saver { --u: 3px; position: absolute; inset: 0; z-index: 10; overflow: hidden; background: #0a0e20; cursor: none; animation: appear 0.8s; }
+.saver span { position: absolute; inset: 0; }
+.across { animation: across-screen 31s linear infinite alternate; } .along { animation: along-screen 19s linear infinite alternate; }
+.saver i { position: absolute; top: 0; left: 0; width: calc(var(--u) * 40); height: calc(var(--u) * 54); background: url(../public/assets/room/cat-dark.png) 0 0 / auto 100%; image-rendering: pixelated; animation: nap 5.6s steps(8) infinite; }
+@keyframes across-screen { to { transform: translateX(calc(100% - var(--u) * 40)); } }
+@keyframes along-screen { to { transform: translateY(calc(100% - var(--u) * 54)); } }
+
 @container (max-width: 520px) {
+  .clock span + span { display: none; }
+  .terminal .content { font-size: 12px; } .answer div { grid-template-columns: 1fr; margin-bottom: 4px; }
+  /* Below 16px iOS zooms in on a field */
+  .shell input { font-size: 16px; }
   .owned { display: none; }
   .taskbar { justify-content: flex-start; padding-left: 6px; }
   .shelf .watched { grid-template-columns: repeat(6, 1fr); }
   .mixes { grid-template-columns: 1fr 1fr; } .mixes button { gap: 8px; font-size: 12px; } .mixes .mosaic { width: 44px; }
   .window[aria-label] { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
-  .window .content { flex: 1; }
+  .window .content { flex: 1; height: auto; }
   .chess .content { --cell: calc((100cqw - 24px) / 8); flex-direction: column; align-items: center; gap: 12px; padding: 6px 12px 16px; }
   .opponent { margin: 0; } .beside { width: 100%; padding: 0; } .words { position: absolute; top: 52px; right: 12px; left: 126px; min-height: 0; margin: 0; }
   .levels { flex-direction: row; margin: 0; } .levels button { flex: 1; text-align: center; }
@@ -203,10 +249,23 @@ html:has(.pov[open]) { overflow: hidden; }
   .monitor { height: calc(100dvh - var(--u) * 56); }
   .chair .cat { top: calc(var(--u) * -5); left: calc(var(--u) * 180); }
   .chair .pet { top: calc(var(--u) * 17); left: calc(var(--u) * 182); }
+  /* With an app open you lean in: the monitor takes everything below the button */
+  .monitor { transition: height 0.35s ease, bottom 0.35s ease; }
+  .monitor:has(.window:not([hidden])) { bottom: 0; height: calc(100dvh - 60px); }
+}
+/* A phone on its side: the monitor next to the button, as high as it gets */
+@media (max-height: 500px) {
+  .monitor { bottom: 0; left: 8px; width: calc(100vw - 180px); height: calc(100dvh - 8px); }
+  .brand { display: none; } .monitor { padding-bottom: calc(var(--u) * 2); }
+  .window[aria-label] { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
+  .window .content { flex: 1; height: auto; }
+  /* The whole board fits, so the cat watches from the side */
+  .chess .content { --cell: calc((100dvh - 130px) / 8); padding: 10px 20px; }
+  .chess .beside { padding-top: 0; } .opponent { position: absolute; right: 20px; bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .boot .bar span { animation: load 0.6s steps(1) both; }
-  .desktop, .start, .song, .mix, .tracks, .shelf li, .stroll, .keys, .bars i, .record, .record img, .boot .catmark, .opponent { animation: none; }
+  .desktop, .start, .song, .mix, .tracks, .shelf li, .stroll, .keys, .bars i, .record, .record img, .boot .catmark, .opponent, .across, .along, .saver i { animation: none; }
   .piece.taken { animation-duration: 0.001ms; }
-  .window { transition: none; }
+  .window, .monitor { transition: none; }
 }

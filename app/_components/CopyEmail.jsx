@@ -9,5 +9,5 @@ export function CopyEmail() {
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
-  return <button type="button" onClick={copy} aria-live="polite" className="link">{copied ? "Copied" : "Copy email"}</button>;
+  return <button type="button" onClick={copy} aria-live="polite" className="link py-1.5">{copied ? "Copied" : "Copy email"}</button>;
 }

@@ -8,11 +8,14 @@ import { projects } from "@/lib/data";
 export function Projects() {
   const ref = useRef(null);
 
-  // A video plays only while it is on screen, and a closed row never is.
+  // A video loads its picture and plays only while it is on screen, and a closed row never is.
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const views = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) if (isIntersecting) target.play(); else target.pause();
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) target.poster = target.dataset.poster;
+        if (isIntersecting && !still) target.play(); else target.pause();
+      }
     });
     ref.current.querySelectorAll("video").forEach((video) => views.observe(video));
     return () => views.disconnect();
@@ -35,13 +38,13 @@ export function Projects() {
             <div className="opened">
               <div className="shot">
                 {p.video
-                  ? <video src={p.video} poster={p.img} preload="none" muted loop playsInline aria-label={`${p.title} preview`} />
+                  ? <video src={p.video} data-poster={p.img} preload="none" muted loop playsInline aria-label={`${p.title} preview`} />
                   : <img src={p.img} alt={`${p.title} screenshot`} loading="lazy" />}
               </div>
               <div>
                 <p>{p.solo ? "Solo project" : "Team project"}</p>
                 <p className="text-soft">{p.stack}</p>
-                <p className="mt-3"><Out href={p.url} {...track("Visit project", p.title)}>Visit {p.title}</Out></p>
+                <p className="mt-2"><Out href={p.url} className="link inline-block py-1.5" {...track("Visit project", p.title)}>Visit {p.title}</Out></p>
               </div>
             </div>
             {p.study && (

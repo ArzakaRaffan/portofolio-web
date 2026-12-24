@@ -8,7 +8,6 @@
 @layer base {
   html { scroll-behavior: smooth; }
   body { @apply bg-paper font-sans text-[16px] leading-relaxed text-ink antialiased; transition: background-color 0.3s, color 0.3s; }
-  mark { @apply whitespace-nowrap rounded px-1 font-medium text-ink; background: color-mix(in srgb, #ffb454 38%, transparent); }
   ::selection { background: #ffb454; color: #1f2747; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 }
@@ -16,8 +15,10 @@
 @layer components {
   .link { @apply font-medium underline decoration-1 underline-offset-4; color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
   .link:hover { text-decoration-color: currentColor; }
-  .nav-link { @apply py-2; }
+  .nav-link { @apply block py-2.5; }
   .nav-link:hover { color: var(--accent); }
+  .word { @apply whitespace-nowrap rounded px-1.5 font-medium leading-[1.7] text-ink; background: color-mix(in srgb, #ffb454 38%, transparent); }
+  .word:hover { background: color-mix(in srgb, #ffb454 65%, transparent); }
   .row { @apply border-b border-line py-5; }
 
   .project { @apply py-4; }

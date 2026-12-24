@@ -18,8 +18,11 @@ npm run dev
 | What moves in the room, light and dark | `app/globals.css` |
 | Netflix lists, Steam games and Spotify profile on the computer | `lib/desktop.js` |
 | Playlists on the computer | `lib/songs.js` |
+| Movie reviews and wallpapers on the computer | `lib/desktop.js`, the wallpaper pictures in `app/computer.css` |
+| Terminal on the computer | `app/_components/Terminal.jsx` |
 | Chess on the computer | `app/_components/Chess.jsx`, the cat's moves in `lib/catBrain.js` |
 | Pixel icons | `lib/sprites.js` |
+| How a blog post looks | `app/blog.css` |
 | Link preview | `app/opengraph-image.png` |
 
 ## Now playing
@@ -35,6 +38,12 @@ node scripts/spotify-login.mjs
 ## Notes from visitors
 
 The cork board in the room reads and writes `app/api/notes`, a Postgres table on Neon. It needs `DATABASE_URL` in the Vercel project settings and creates the table by itself. A new note shows up right away. Set its `approved` column to false to hide it, or delete the row.
+
+## Blog
+
+I write at `/write`. Posts are Markdown and live with their pictures in the same Neon database as the notes, in the tables `posts` and `pictures`. It needs `BLOG_PASSWORD` in the Vercel project settings, at least 16 characters. Changing it signs out every browser.
+
+The browser makes a picture at most 1600 pixels wide before it uploads it, which also removes the location of a photo. The blog shows up in the menu and on the front page after the first published post.
 
 ## Adding a project
 

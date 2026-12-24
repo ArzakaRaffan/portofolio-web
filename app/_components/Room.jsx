@@ -37,6 +37,9 @@ export function Room() {
     pushed.current = false;
   };
 
+  // The words below the room do the same as the things in it, which are small on a phone
+  const word = (spot, name) => <button type="button" className="word" onClick={() => ref.current.querySelector(`.spot.${spot}`).click()}>{name}</button>;
+
   return (
     <figure className="home" data-still={paused ?? undefined}>
       <div ref={ref} className="room">
@@ -54,9 +57,9 @@ export function Room() {
           <a href={profile.gamesUrl} aria-label="Arcade machine, opens my games" className="spot arcade"><span>My games</span></a>
         </div>
       </div>
-      <figcaption className="mt-3 flex justify-between gap-6 text-[14px] text-soft">
-        <span>Try the <mark>computer</mark>, the <mark>lamp</mark>, the <mark>cat</mark>, the <mark>cork board</mark> and the <mark>arcade machine</mark>.</span>
-        <button type="button" onClick={() => setPaused(!paused)} className="hover:text-ink">{paused ? "Play" : "Pause"}</button>
+      <figcaption className="mt-3 flex justify-between gap-6 text-[14px] leading-[2] text-soft">
+        <span>Try the {word("computer", "computer")}, the {word("lamp", "lamp")}, the {word("pet", "cat")}, the {word("notes", "cork board")} and the {word("arcade", "arcade machine")}</span>
+        <button type="button" onClick={() => setPaused(!paused)} className="-m-2 self-start p-2 hover:text-ink">{paused ? "Play" : "Pause"}</button>
       </figcaption>
       {reading && <Notes onClose={() => setReading(false)} />}
       {seated && <Computer room={ref} onLeave={leave} />}
