@@ -379,6 +379,91 @@ def stroll(colors):
     sheet.save(f"{OUT}/stroll.png", optimize=True)
 
 
+PIECES = {
+    "p": ("", "", "", "", "      ##", "     ####", "     ####", "      ##", "     ####", "      ##", "      ##", "     ####", "    ######", "   ########", "   ########"),
+    "n": ("", "      # #", "     #####", "    #######", "   ##.######", "  ##########", "  ##########", "  ### ######", "      ######", "     ######", "    ######", "    ######", "    #######", "   #########", "   #########"),
+    "b": ("", "       #", "       #", "      ###", "     ##.##", "    ##.####", "    #######", "    #######", "     #####", "      ###", "     #####", "      ###", "     #####", "   #########", "   #########"),
+    "r": ("", "", "   ## ### ##", "   ## ### ##", "   #########", "   #########", "    #######", "     #####", "     #####", "     #####", "     #####", "     #####", "    #######", "   #########", "   #########"),
+    "q": ("       #", "  #   ###   #", "  #    #    #", "  ##  ###  ##", "  ##  ###  ##", "  ###########", "   #########", "   #########", "    #######", "     #####", "     #####", "     #####", "    #######", "   #########", "   #########"),
+    "k": ("       #", "     #####", "       #", "      ###", "  ###  #  ###", " ##### # #####", " #############", " #############", "  ###########", "   #########", "    #######", "    #######", "    #######", "   #########", "   #########"),
+}
+
+
+def pieces():
+    """Mine on the top row, the cat's below. A dot is a hole, the right side and the foot are a shade darker."""
+    sheet = Image.new("RGBA", (17 * 6, 17 * 2))
+    for row, (face, shade, edge) in enumerate((("#f6f8fe", "#c3cde8", "#28336a"), ("#f29a4a", "#cf7430", "#4a2413"))):
+        for column, rows in enumerate(PIECES.values()):
+            pen = Pen((17, 17), {})
+            filled = {(x + 1, y + 1) for y, line in enumerate(rows) for x, mark in enumerate(line) if mark != " "}
+            for x, y in filled:
+                for side, down in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    if (x + side, y + down) not in filled:
+                        pen.rect(x + side, y + down, 1, 1, edge)
+            for x, y in filled:
+                hole = rows[y - 1][x - 1] == "."
+                dark = (x + 1, y) not in filled or (x + 2, y) not in filled or y == 15
+                pen.rect(x, y, 1, 1, edge if hole else shade if dark else face)
+            sheet.paste(pen.image, (column * 17, row * 17))
+    sheet.save(f"{OUT}/pieces.png", optimize=True)
+
+
+def opponent(colors):
+    """The cat across the board, two frames for each mood: waiting, thinking, moving, pleased, sulking."""
+    sheet = Image.new("RGBA", (48 * 2, 36 * 5))
+    for row, mood in enumerate(("waiting", "thinking", "moving", "pleased", "sulking")):
+        for frame in range(2):
+            pen = Pen((48, 36), colors)
+            low = 1 if mood == "thinking" else 0
+            if mood == "sulking":
+                # Seen from behind, with the tail beating on the table
+                for ear in (15, 28):
+                    pen.rect(ear, 5, 5, 4, "cat"); pen.rect(ear + 1, 3, 3, 2, "cat")
+                pen.box(14, 7, 20, 14, "cat"); pen.box(10, 18, 28, 18, "cat")
+                for y in (9, 13):
+                    pen.rect(21, y, 6, 2, "cat2")
+                for y in (21, 25, 29):
+                    pen.rect(18, y, 12, 2, "cat2")
+                pen.rect(36, 32, 7, 3, "cat"); pen.rect(42, 28 if frame else 32, 3, 7 if frame else 3, "cat2")
+                sheet.paste(pen.image, (frame * 48, row * 36))
+                continue
+            tail = 13 if frame else 16
+            pen.rect(38, 30, 5, 4, "cat"); pen.box(41, tail, 4, 34 - tail, "cat"); pen.rect(41, tail, 4, 3, "cat2")
+            pen.box(10, 20, 28, 16, "cat"); pen.box(17, 21, 14, 15, "belly")
+            for y in (24, 28):
+                pen.rect(10, y, 4, 2, "cat2"); pen.rect(34, y, 4, 2, "cat2")
+            for ear in (11, 31):
+                pen.rect(ear, 3 + low, 6, 5, "cat"); pen.rect(ear + 1, 1 + low, 4, 2, "cat"); pen.rect(ear + 2, 4 + low, 2, 3, "cat2")
+            pen.box(10, 6 + low, 28, 18, "cat")
+            for x in (20, 23, 26):
+                pen.rect(x, 6 + low, 2, 4, "cat2")
+            pen.box(18, 16 + low, 12, 7, "belly"); pen.rect(23, 16 + low, 2, 1, "cat2"); pen.rect(23, 17 + low, 2, 3, "pupil")
+            for eye in (13, 29):
+                if mood == "pleased":
+                    pen.rect(eye, 14, 1, 1, "pupil"); pen.rect(eye + 1, 13, 4, 1, "pupil"); pen.rect(eye + 5, 14, 1, 1, "pupil")
+                elif mood == "waiting" and frame:
+                    pen.rect(eye, 14, 6, 1, "pupil")
+                else:
+                    pen.box(eye, 11 + low, 6, 6, "eye")
+                    # Eyes on the board while it thinks, moving from side to side
+                    pen.rect(eye + (1 + frame * 2 if mood == "thinking" else 2), 13 + low + (1 if mood != "waiting" else 0), 2, 3, "pupil")
+            if mood == "pleased":
+                pen.rect(21, 19, 6, 1, "pupil"); pen.rect(20, 18, 1, 1, "pupil"); pen.rect(27, 18, 1, 1, "pupil")
+            # Paws on the edge of the table
+            pen.box(13, 31, 8, 5, "cat"); pen.rect(15, 34, 1, 2, "cat2"); pen.rect(18, 34, 1, 2, "cat2")
+            if mood != "moving":
+                pen.box(27, 31, 8, 5, "cat"); pen.rect(29, 34, 1, 2, "cat2"); pen.rect(32, 34, 1, 2, "cat2")
+            sheet.paste(pen.image, (frame * 48, row * 36))
+    sheet.save(f"{OUT}/opponent.png", optimize=True)
+    # The arm that reaches over the board, long enough for the far side
+    arm = Pen((10, 150), colors)
+    arm.rect(1, 0, 8, 144, "cat")
+    for y in range(4, 140, 9):
+        arm.rect(1, y, 8, 2, "cat2")
+    arm.box(0, 141, 10, 9, "cat"); arm.rect(3, 147, 1, 3, "cat2"); arm.rect(6, 147, 1, 3, "cat2")
+    arm.save("paw")
+
+
 for theme, theme_colors in THEMES.items():
     outside(theme, theme_colors)
     room(theme, theme_colors)
@@ -388,3 +473,5 @@ for theme, theme_colors in THEMES.items():
     pov(theme, theme_colors)
     keys(theme, theme_colors)
 stroll(THEMES["light"])
+pieces()
+opponent(THEMES["light"])

@@ -11,6 +11,8 @@ const pick = {
   Spotify: si.siSpotify, Netflix: si.siNetflix,
   // Steam is black there, which does not show on the dark desktop
   Steam: { ...si.siSteam, hex: "C7D5E0" },
+  // My own, the knight from scripts/room.py
+  Chess: { hex: "F29A4A", path: "M9 2.5h1.5v1.5H9zM12 2.5h1.5v1.5H12zM7.5 4h7.5v1.5H7.5zM6 5.5h10.5v1.5H6zM4.5 7h3v1.5H4.5zM9 7h9v1.5H9zM3 8.5h15v1.5H3zM3 10h15v1.5H3zM3 11.5h4.5v1.5H3zM9 11.5h9v1.5H9zM9 13h9v1.5H9zM7.5 14.5h9v1.5H7.5zM6 16h9v1.5H6zM6 17.5h9v1.5H6zM6 19h10.5v1.5H6zM4.5 20.5h13.5v1.5H4.5zM4.5 22h13.5v1.5H4.5z" },
 };
 const out = Object.fromEntries(Object.entries(pick).map(([k, i]) => [k, { hex: `#${i.hex}`, path: i.path }]));
 writeFileSync(
