@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Out, track } from "./ui";
-import { games, recentlyWatched, shelves, spotifyProfile, watched } from "@/lib/desktop";
+import { games, recentlyWatched, shelves, spotifyProfile, watched, watchingNow } from "@/lib/desktop";
 import { playlists } from "@/lib/songs";
 
 const picture = (cover) => `https://i.scdn.co/image/${cover}`;
@@ -94,6 +94,10 @@ export function Netflix() {
   return (
     <>
       <div className="shelf">
+        <h3>Watching now</h3>
+        <ul><li className="now"><Poster {...watchingNow} /></li></ul>
+      </div>
+      <div className="shelf">
         <h3>Recently watched</h3>
         <ul>{recentlyWatched.map((entry) => <li key={entry.title} className={entry.wide ? "wide" : "tall"}><Poster {...entry} /></li>)}</ul>
       </div>
@@ -106,10 +110,10 @@ export function Netflix() {
       <div className="shelf">
         <h3>Movies I have watched</h3>
         <ul className="watched">
-          {watched.map((title, i) => <li key={title}><i role="img" aria-label={title} title={title} style={{ backgroundPosition: `${(i % 12) / 11 * 100}% ${Math.floor(i / 12) * 50}%` }} /></li>)}
+          {watched.map((title, i) => <li key={title}><i role="img" aria-label={title} title={title} style={{ backgroundPosition: `${(i % 12) / 11 * 100}% ${Math.floor(i / 12) / 3 * 100}%` }} /></li>)}
         </ul>
       </div>
-      <p className="credit">Posters from <Out href="https://letterboxd.com/arzakaraffan/">Letterboxd</Out>, <Out href="https://www.tvmaze.com">TVmaze</Out> and <Out href="https://en.wikipedia.org/wiki/Clayface_(film)">Wikipedia</Out></p>
+      <p className="credit">Posters from <Out href="https://letterboxd.com/arzakaraffan/">Letterboxd</Out>, <Out href="https://www.tvmaze.com">TVmaze</Out> and <Out href="https://en.wikipedia.org">Wikipedia</Out></p>
     </>
   );
 }

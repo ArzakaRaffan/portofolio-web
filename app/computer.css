@@ -128,8 +128,9 @@ html:has(.pov[open]) { overflow: hidden; }
 .shelf img { width: 100%; aspect-ratio: 2 / 3; border-radius: 4px; object-fit: cover; }
 /* Growing by their own proportions gives both the same height */
 .shelf .tall { flex: 0.6667 1 0; } .shelf .wide { flex: 1.7778 1 0; } .shelf .wide img { aspect-ratio: 16 / 9; }
+.shelf .now img { aspect-ratio: 12 / 5; }
 .shelf .watched { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
-.watched i { display: block; aspect-ratio: 2 / 3; border-radius: 3px; background: url(../public/assets/posters/watched.webp) 0 0 / 1200% 300%; }
+.watched i { display: block; aspect-ratio: 2 / 3; border-radius: 3px; background: url(../public/assets/posters/watched.webp) 0 0 / 1200% 400%; }
 .shelf a:hover img { outline: 2px solid #fff; outline-offset: -2px; }
 .credit { margin-top: 16px; padding: 0 20px; font-size: 12px; color: #a7a7a7; } .credit a { text-decoration: underline; text-underline-offset: 3px; }
 
