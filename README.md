@@ -34,7 +34,7 @@ node scripts/spotify-login.mjs
 
 ## Notes from visitors
 
-The cork board in the room reads and writes `app/api/notes`, a Postgres table on Neon. It needs `DATABASE_URL` in the Vercel project settings and creates the table by itself. A new note stays hidden until its `approved` column is set to true.
+The cork board in the room reads and writes `app/api/notes`, a Postgres table on Neon. It needs `DATABASE_URL` in the Vercel project settings and creates the table by itself. A new note shows up right away. Set its `approved` column to false to hide it, or delete the row.
 
 ## Adding a project
 

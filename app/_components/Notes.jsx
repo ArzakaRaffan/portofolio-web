@@ -3,7 +3,7 @@ import { NAME_MAX, PAPERS, WORDS_MAX } from "@/lib/notes";
 import "../notes.css";
 
 const REPLIES = {
-  201: "Stuck! Everybody sees it once I have read it.",
+  201: "Stuck! Thanks for the note.",
   429: "That is enough notes for today. Come back tomorrow?",
   503: "The board is not answering. Try again in a bit.",
 };
