@@ -17,7 +17,7 @@ html:has(.pov[open]) { overflow: hidden; }
   position: absolute; bottom: calc(var(--u) * 24); left: calc(50vw - var(--wide) / 2); width: var(--wide); height: calc(var(--wide) / 1.55); display: flex; flex-direction: column; padding: calc(var(--u) * 2) calc(var(--u) * 2) 0; background: #222c58;
   clip-path: polygon(0 var(--p), var(--p) var(--p), var(--p) 0, calc(100% - var(--p)) 0, calc(100% - var(--p)) var(--p), 100% var(--p), 100% calc(100% - var(--p)), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p)) 100%, var(--p) 100%, var(--p) calc(100% - var(--p)), 0 calc(100% - var(--p))); }
 [data-theme="dark"] .monitor { background: #aebbe8; }
-.screen { position: relative; flex: 1; min-height: 0; overflow: hidden; container-type: inline-size; background: #05070f; font-size: 14px; line-height: 1.45; }
+.screen { position: relative; flex: 1; min-height: 0; overflow: hidden; container-type: size; background: #05070f; font-size: 14px; line-height: 1.45; }
 .brand { display: flex; align-items: center; justify-content: center; gap: 6px; height: calc(var(--u) * 5.5); font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: #aebbe8; }
 [data-theme="dark"] .brand { color: #1f2747; }
 .catmark { width: 1.15em; fill: currentColor; shape-rendering: crispEdges; }
@@ -172,36 +172,40 @@ html:has(.pov[open]) { overflow: hidden; }
 
 /* The board stands on the desk color. A picture pixel of the pieces and the cat is --dot wide. */
 .window.chess { top: 8px; left: 20cqw; width: auto; max-height: calc(100% - 16px); }
-.chess .content { --dot: 2px; --cell: 36px; display: flex; gap: 20px; padding: 6px 20px 16px; background: #28336a; }
-.table-top { flex: none; width: calc(var(--cell) * 8); }
-.opponent { display: block; width: calc(var(--dot) * 48); height: calc(var(--dot) * 36); margin: 0 auto; background: url(../public/assets/room/opponent.png) 0 0 / 200% 500%; image-rendering: pixelated; }
+/* As big as the screen allows: 44px of taskbar, 76px of window around it, and the cat, 36 dots high */
+.chess .content { --dot: 2px; --cell: min(44px, (100cqh - 120px - var(--dot) * 36) / 8); display: flex; gap: 20px; padding: 6px 20px 16px; background: #28336a; }
+.table-top { position: relative; flex: none; width: calc(var(--cell) * 8); }
+/* --cat picks one of three cats, each two frames wide */
+.opponent { --frame: calc(var(--cat) * 40%); display: block; width: calc(var(--dot) * 48); height: calc(var(--dot) * 36); margin: 0 auto; background: url(../public/assets/room/opponents.png) var(--frame) 0 / 600% 500%; image-rendering: pixelated; }
 .opponent.waiting { animation: glance 4s step-end infinite; }
 .opponent.thinking { background-position-y: 25%; animation: wag 1.4s step-end infinite; }
-.opponent.moving { background-position-y: 50%; }
+.opponent.moving { background-position-y: 50%; } .opponent[data-paw="1"] { background-position-x: calc(var(--frame) + 20%); }
 .opponent.pleased { background-position-y: 75%; animation: wag 1.2s step-end infinite; }
 .opponent.sulking { background-position-y: 100%; animation: wag 1.6s step-end infinite; }
-@keyframes glance { 95% { background-position-x: 100%; } }
-@keyframes wag { 50% { background-position-x: 100%; } }
+@keyframes glance { 95% { background-position-x: calc(var(--frame) + 20%); } }
+@keyframes wag { 50% { background-position-x: calc(var(--frame) + 20%); } }
 .board { position: relative; display: grid; width: calc(var(--cell) * 8); height: calc(var(--cell) * 8); grid-template-columns: repeat(8, 1fr); overflow: hidden; touch-action: none; user-select: none; }
 .board button { position: relative; background: #a3b4e6; } .board [data-dark] { background: #6076ba; }
 .board [data-last] { background-image: linear-gradient(rgb(255 180 84 / 0.4) 0 0); } .board [data-picked] { background-image: linear-gradient(rgb(255 180 84 / 0.8) 0 0); }
 .board [data-check] { background-image: linear-gradient(rgb(200 50 43 / 0.75) 0 0); }
 .board [data-target]::after { content: ""; position: absolute; inset: 0; z-index: 2; width: calc(var(--dot) * 5); height: calc(var(--dot) * 5); margin: auto; background: #ffb454; outline: var(--dot) solid #28336a; }
 .board button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; border-radius: 0; }
-.piece, .arm { position: absolute; top: 0; left: 0; pointer-events: none; image-rendering: pixelated; transition: transform 0.35s ease-in-out; }
-.piece { z-index: 1; width: calc(var(--dot) * 17); height: calc(var(--dot) * 17); margin: calc((var(--cell) - var(--dot) * 17) / 2); background: url(../public/assets/room/pieces.png) calc(var(--type) * 20%) calc(var(--side) * 100%) / 600% 200%; transform: translate(calc(var(--x) * var(--cell)), calc(var(--y) * var(--cell))); }
+.piece, .arm { position: absolute; top: 0; left: 0; pointer-events: none; image-rendering: pixelated; }
+/* The cat, side 1, takes as long as SLIDE in CatArm.jsx */
+.piece { z-index: 1; transition: transform calc(0.35s + var(--side) * 0.15s) ease-in-out; width: calc(var(--dot) * 17); height: calc(var(--dot) * 17); margin: calc((var(--cell) - var(--dot) * 17) / 2); background: url(../public/assets/room/pieces.png) calc(var(--type) * 20%) calc(var(--side) * 100%) / 600% 200%; transform: translate(calc(var(--x) * var(--cell)), calc(var(--y) * var(--cell))); }
 .piece.held { z-index: 4; }
-/* Pushed off the table */
-.piece.taken { animation: tumble 0.5s ease-in 0.15s both; }
+/* Pushed off the table when the other piece gets there, which is later when the cat takes */
+.piece.taken { animation: tumble 0.5s ease-in calc(0.35s - var(--side) * 0.2s) both; }
 @keyframes tumble { to { translate: 40% 160%; rotate: 110deg; opacity: 0; visibility: hidden; } }
-.arm { z-index: 3; width: calc(var(--dot) * 10); height: calc(var(--dot) * 150); margin-left: calc((var(--cell) - var(--dot) * 10) / 2); background: url(../public/assets/room/paw.png) 0 0 / 100% 100%; transform: translate(calc(var(--x) * var(--cell)), calc((var(--y) + 0.7) * var(--cell) - var(--dot) * 150)); }
+.arm { z-index: 3; width: 100%; height: 100%; }
 .beside { display: flex; width: 190px; flex-direction: column; gap: 6px; padding-top: 20px; }
 .words { position: relative; min-height: 64px; margin-bottom: 10px; padding: 10px 14px; background: #f6f8fe; font-weight: 500; color: #1f2747; }
 .words::before { content: ""; position: absolute; top: 18px; left: -12px; width: 12px; height: 12px; background: linear-gradient(#f6f8fe 0 0) 100% 0 / 6px 100% no-repeat, linear-gradient(#f6f8fe 0 0) 0 0 / 100% 6px no-repeat; }
 .beside :is(button, a) { padding: 7px 12px; background: #39478a; text-align: left; } .beside :is(button, a):hover { background: #4a5a9f; }
 .beside button:disabled { opacity: 0.45; pointer-events: none; }
 .levels { display: flex; flex-direction: column; margin-bottom: 10px; } .levels [aria-pressed="true"] { background: #ffb454; color: #1f2747; font-weight: 600; }
-@media (min-width: 1280px) and (min-height: 820px) { .chess .content { --cell: 44px; } .beside { width: 210px; } }
+@container (max-height: 440px) and (min-width: 521px) { .chess .content { --dot: 1.5px; } }
+@media (min-width: 1280px) and (min-height: 820px) { .beside { width: 210px; } }
 @media (min-width: 1700px) and (min-height: 980px) { .chess .content { --dot: 3px; --cell: 56px; } .beside { width: 230px; font-size: 16px; } }
 
 .window.terminal { top: 44px; left: 22cqw; } .window.settings { top: 60px; left: 30cqw; width: min(440px, 60cqw); }
@@ -259,9 +263,11 @@ html:has(.pov[open]) { overflow: hidden; }
   .brand { display: none; } .monitor { padding-bottom: calc(var(--u) * 2); }
   .window[aria-label] { inset: 0; width: 100%; max-height: none; border: 0; border-radius: 0; }
   .window .content { flex: 1; height: auto; }
-  /* The whole board fits, so the cat watches from the side */
-  .chess .content { --cell: calc((100dvh - 130px) / 8); padding: 10px 20px; }
-  .chess .beside { padding-top: 0; } .opponent { position: absolute; right: 20px; bottom: 8px; }
+  /* The whole board fits, so the cat sits next to it */
+  .chess .content { --cell: calc((100dvh - 130px) / 8); flex-direction: row; align-items: flex-start; gap: 14px; padding: 10px 12px; }
+  .table-top { display: flex; width: auto; flex-direction: row-reverse; align-items: flex-end; align-self: flex-start; } .opponent { margin: 0; }
+  .chess .beside { width: auto; min-width: 0; max-width: 210px; flex: 1; padding-top: 0; } .words { position: relative; inset: 0; margin-bottom: 4px; }
+  .levels { flex-direction: column; } .levels button { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   .boot .bar span { animation: load 0.6s steps(1) both; }

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess as Rules } from "chess.js";
+import { CatArm } from "./CatArm";
 
+// In the order of the cats in the picture
 const LEVELS = {
   Kitten: { depth: 1, slips: 120, naps: 0.4 },
   "House cat": { depth: 1, slips: 120, naps: 0.1 },
@@ -42,7 +44,7 @@ export function Chess() {
   const [level, setLevel] = useState("House cat");
   const [picked, setPicked] = useState(null);
   const [cursor, setCursor] = useState("e2");
-  const [paw, setPaw] = useState(null);
+  const [reach, setReach] = useState(null);
   const board = useRef(null);
   const brain = useRef(null);
   const drag = useRef(null);
@@ -64,24 +66,19 @@ export function Chess() {
     return () => brain.current.terminate();
   }, []);
 
-  // The cat thinks for a moment, puts its paw on the piece, then slides it over
+  // The cat thinks for a moment, then CatArm reaches for the piece
   useEffect(() => {
-    if (over || mine) {
-      const timer = setTimeout(() => setPaw(null), 450);
-      return () => clearTimeout(timer);
-    }
-    const timers = [];
+    if (over || mine) return;
+    let timer;
     const start = Date.now();
     brain.current.onmessage = ({ data }) => {
       if (data.fen !== game.fen()) return;
-      const move = new Rules(data.fen).move(data.san);
-      timers.push(setTimeout(() => {
-        setPaw(move.from);
-        timers.push(setTimeout(() => { setPaw(move.to); setSans([...sans, data.san]); }, 350));
-      }, 900 - (Date.now() - start)));
+      const { from, to } = new Rules(data.fen).move(data.san);
+      // The paw on the side of the piece, so an arm never crosses the cat
+      timer = setTimeout(() => setReach({ from, to, san: data.san, paw: from[0] > "d" ? 1 : 0 }), 900 - (Date.now() - start));
     };
     brain.current.postMessage({ fen: game.fen(), level: LEVELS[level] });
-    return () => timers.forEach(clearTimeout);
+    return () => clearTimeout(timer);
     // A new level counts from the next move on
   }, [game]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -135,15 +132,15 @@ export function Chess() {
     board.current.querySelector(`[data-square="${SQUARES[next]}"]`).focus();
   };
 
-  const mood = over ? (game.isDraw() ? "waiting" : game.turn() === "w" ? "pleased" : "sulking") : paw ? "moving" : mine ? "waiting" : "thinking";
-  const restart = () => { setSans([]); setPicked(null); setPaw(null); };
+  const mood = reach ? "moving" : over ? (game.isDraw() ? "waiting" : game.turn() === "w" ? "pleased" : "sulking") : mine ? "waiting" : "thinking";
+  const restart = () => { setSans([]); setPicked(null); setReach(null); };
   // Back to my last turn, also while the cat is still thinking
-  const takeBack = () => { setSans(sans.slice(0, game.turn() === "w" ? -2 : -1)); setPicked(null); setPaw(null); };
+  const takeBack = () => { setSans(sans.slice(0, game.turn() === "w" ? -2 : -1)); setPicked(null); setReach(null); };
 
   return (
     <>
       <div className="table-top">
-        <i className={`opponent ${mood}`} />
+        <i className={`opponent ${mood}`} data-paw={reach?.paw} style={{ "--cat": Object.keys(LEVELS).indexOf(level) }} />
         <div ref={board} className="board" role="grid" aria-label="Chess board" onKeyDown={steer} onPointerDown={press} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}>
           {SQUARES.map((square, index) => {
             const piece = game.get(square);
@@ -157,8 +154,8 @@ export function Chess() {
           {pieces.map(({ id, type, color, square, taken }) => (
             <i key={id} data-at={taken ? undefined : square} className={taken ? "piece taken" : "piece"} style={{ ...place(square), "--type": TYPES.indexOf(type), "--side": color === "w" ? 0 : 1 }} />
           ))}
-          <i className="arm" data-out={paw ? true : undefined} style={paw ? place(paw) : { "--x": 4, "--y": -2 }} />
         </div>
+        <CatArm move={reach} level={level} onGrab={() => setSans([...sans, reach.san])} onDone={() => setReach(null)} />
       </div>
       <div className="beside">
         <p className="words" role="status">{wordsOf(game, last)}</p>

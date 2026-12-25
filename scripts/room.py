@@ -420,60 +420,111 @@ def pieces():
     sheet.save(f"{OUT}/pieces.png", optimize=True)
 
 
-def opponent(colors):
-    """The cat across the board, two frames for each mood: waiting, thinking, moving, pleased, sulking."""
-    sheet = Image.new("RGBA", (48 * 2, 36 * 5))
-    for row, mood in enumerate(("waiting", "thinking", "moving", "pleased", "sulking")):
-        for frame in range(2):
-            pen = Pen((48, 36), colors)
-            low = 1 if mood == "thinking" else 0
-            if mood == "sulking":
-                # Seen from behind, with the tail beating on the table
-                for ear in (15, 28):
-                    pen.rect(ear, 5, 5, 4, "cat"); pen.rect(ear + 1, 3, 3, 2, "cat")
-                pen.box(14, 7, 20, 14, "cat"); pen.box(10, 18, 28, 18, "cat")
-                for y in (9, 13):
-                    pen.rect(21, y, 6, 2, "cat2")
-                for y in (21, 25, 29):
-                    pen.rect(18, y, 12, 2, "cat2")
-                pen.rect(36, 32, 7, 3, "cat"); pen.rect(42, 28 if frame else 32, 3, 7 if frame else 3, "cat2")
-                sheet.paste(pen.image, (frame * 48, row * 36))
-                continue
-            tail = 13 if frame else 16
-            pen.rect(38, 30, 5, 4, "cat"); pen.box(41, tail, 4, 34 - tail, "cat"); pen.rect(41, tail, 4, 3, "cat2")
-            pen.box(10, 20, 28, 16, "cat"); pen.box(17, 21, 14, 15, "belly")
-            for y in (24, 28):
-                pen.rect(10, y, 4, 2, "cat2"); pen.rect(34, y, 4, 2, "cat2")
-            for ear in (11, 31):
-                pen.rect(ear, 3 + low, 6, 5, "cat"); pen.rect(ear + 1, 1 + low, 4, 2, "cat"); pen.rect(ear + 2, 4 + low, 2, 3, "cat2")
-            pen.box(10, 6 + low, 28, 18, "cat")
-            for x in (20, 23, 26):
-                pen.rect(x, 6 + low, 2, 4, "cat2")
-            pen.box(18, 16 + low, 12, 7, "belly"); pen.rect(23, 16 + low, 2, 1, "cat2"); pen.rect(23, 17 + low, 2, 3, "pupil")
-            for eye in (13, 29):
-                if mood == "pleased":
-                    pen.rect(eye, 14, 1, 1, "pupil"); pen.rect(eye + 1, 13, 4, 1, "pupil"); pen.rect(eye + 5, 14, 1, 1, "pupil")
-                elif mood == "waiting" and frame:
-                    pen.rect(eye, 14, 6, 1, "pupil")
+# One per level, in the order of the level buttons. Head, body and paws as x, y, width, height.
+OPPONENTS = (
+    dict(name="kitten", cat="#fdf1e0", cat2="#f0b27a", belly="#ffffff", nose="#ee8ca0", iris="#5b8def", head=(11, 11, 26, 16), body=(15, 24, 18, 12), ears=(12, 30), eyes=(14, 28), tail=(33, 25)),
+    dict(name="house", cat="#f29a4a", cat2="#cf7430", belly="#fbd3a2", nose="#1f2747", head=(10, 6, 28, 18), body=(10, 20, 28, 16), ears=(11, 31), eyes=(13, 29), tail=(38, 14)),
+    dict(name="street", cat="#8f94ab", cat2="#5b6079", belly="#c3c7d6", nose="#1f2747", head=(9, 7, 30, 17), body=(7, 21, 34, 15), ears=(10, 32), eyes=(13, 29), tail=(42, 17)),
+)
+
+
+def seen_from_behind(pen, look, frame):
+    """The loser, with the tail beating on the table."""
+    (x, y, w, h), (body_x, body_y, body_w, body_h) = look["head"], look["body"]
+    for ear in look["ears"]:
+        side = 2 if ear < 24 else -2
+        pen.rect(ear + side, y - 3, 6, 5, "cat"); pen.rect(ear + side + 1, y - 5, 4, 2, "cat")
+    if look["name"] == "street":
+        pen.clear(33, 2, 2, 3)
+    pen.box(x + 3, y, w - 6, h, "cat"); pen.box(body_x, body_y, body_w, body_h, "cat")
+    if look["name"] == "kitten":
+        pen.box(26, y, 8, 7, "cat2"); pen.box(body_x + 2, body_y + 4, 7, 6, "cat2")
+    else:
+        for line in range(y + 3, 36, 4):
+            pen.rect(20, line, 8, 2, "cat2")
+    end = body_x + body_w
+    pen.rect(end - 1, 32, 5, 3, "cat"); pen.rect(end + 3, 28 if frame else 32, 3, 7 if frame else 3, "cat2")
+
+
+def seen_from_front(pen, look, mood, frame):
+    name, low = look["name"], 1 if mood == "thinking" else 0
+    (x, y, w, h), body = look["head"], look["body"]
+    y += low
+
+    tail, top = look["tail"]
+    top -= 2 * frame
+    pen.rect(tail - 1, 31, 4, 4, "cat"); pen.box(tail + 2, top, 4, 35 - top, "cat"); pen.rect(tail + 2, top, 4, 3, "cat2")
+    if name == "street":
+        # Once broken, it never grew straight
+        pen.clear(tail + 2, top, 4, 6); pen.box(tail, top, 4, 7, "cat"); pen.rect(tail, top, 4, 3, "cat2")
+
+    pen.box(*body, "cat"); pen.box(18, body[1] + 1, 12, 35 - body[1], "belly")
+    if name != "kitten":
+        for stripe in (25, 29):
+            pen.rect(body[0], stripe, 4, 2, "cat2"); pen.rect(body[0] + body[2] - 4, stripe, 4, 2, "cat2")
+
+    for ear in look["ears"]:
+        pen.rect(ear, y - 3, 6, 5, "cat"); pen.rect(ear + 1, y - 5, 4, 2, "cat"); pen.rect(ear + 2, y - 2, 2, 3, "cat2")
+    pen.box(x, y, w, h, "cat")
+    if name == "kitten":
+        # One ear and one eye in orange
+        pen.rect(30, y - 3, 6, 4, "cat2"); pen.rect(31, y - 5, 4, 2, "cat2"); pen.box(26, y, 11, 9, "cat2")
+    else:
+        for stripe in (20, 23, 26):
+            pen.rect(stripe, y, 2, 4, "cat2")
+    if name == "house":
+        pen.rect(16, y + h, 16, 2, "#3d5fd0"); pen.box(22, y + h, 4, 4, "#ffd45e"); pen.rect(23, y + h + 2, 2, 1, "#a8641c")
+    if name == "street":
+        # A bite out of the ear, and cheeks that make it look wider
+        pen.clear(35, y - 5, 3, 3); pen.rect(35, y - 2, 1, 1, "cat2")
+        for tuft in (y + 9, y + 12):
+            pen.rect(x - 2, tuft, 3, 2, "cat"); pen.rect(x + w - 1, tuft, 3, 2, "cat")
+
+    snout = y + h - 8
+    pen.box(18, snout, 12, 7, "belly"); pen.rect(23, snout, 2, 2, "nose"); pen.rect(23, snout + 2, 2, 2, "pupil" if name != "kitten" else "cat2")
+    if name == "street":
+        pen.rect(21, snout + 4, 6, 1, "pupil"); pen.rect(21, snout + 5, 1, 1, "#ffffff")
+
+    look_down = mood != "waiting"
+    aside = {"thinking": frame * 2 - 1, "moving": frame * 2 - 1}.get(mood, 0)
+    for eye in look["eyes"]:
+        level = y + h - 13
+        if mood == "pleased":
+            pen.rect(eye, level + 3, 1, 1, "pupil"); pen.rect(eye + 1, level + 2, 4, 1, "pupil"); pen.rect(eye + 5, level + 3, 1, 1, "pupil")
+        elif mood == "waiting" and frame:
+            pen.rect(eye, level + 3, 6, 1, "pupil")
+        elif name == "kitten":
+            pen.box(eye, level, 6, 7, "eye"); pen.box(eye + 1 + max(aside, 0), level + 1 + look_down, 4, 5, "iris")
+            pen.rect(eye + 2 + max(aside, 0), level + 2 + look_down, 2, 3, "pupil"); pen.rect(eye + 2 + max(aside, 0), level + 2 + look_down, 1, 1, "eye")
+        elif name == "street":
+            pen.rect(eye, level + 2, 6, 4, "#f4d35e"); pen.rect(eye - 1, level + 1, 8, 1, "pupil"); pen.rect(eye + 2 + aside, level + 2 + look_down, 2, 3, "pupil")
+        else:
+            pen.box(eye, level, 6, 6, "eye"); pen.rect(eye + 2 + aside, level + 2 + look_down, 2, 3, "pupil")
+    if name == "street":
+        for step in range(3):
+            pen.rect(33 + step // 2, y + 1 + step, 1, 1, "belly"); pen.rect(33 + step // 2, y + 11 + step, 1, 1, "belly")
+    if mood == "pleased":
+        pen.rect(21, snout + 3, 6, 1, "pupil"); pen.rect(20, snout + 2, 1, 1, "pupil"); pen.rect(27, snout + 2, 1, 1, "pupil")
+
+    # Paws on the edge of the table. The one that moves a piece is drawn by CatArm.jsx.
+    for side, paw in enumerate((13, 27)):
+        if mood != "moving" or frame != side:
+            pen.box(paw, 31, 8, 5, "cat"); pen.rect(paw + 2, 34, 1, 2, "cat2"); pen.rect(paw + 5, 34, 1, 2, "cat2")
+
+
+def opponents(colors):
+    """The three cats across the board, two frames for each mood: waiting, thinking, moving, pleased, sulking."""
+    sheet = Image.new("RGBA", (48 * 2 * len(OPPONENTS), 36 * 5))
+    for column, look in enumerate(OPPONENTS):
+        for row, mood in enumerate(("waiting", "thinking", "moving", "pleased", "sulking")):
+            for frame in range(2):
+                pen = Pen((48, 36), {**colors, **look})
+                if mood == "sulking":
+                    seen_from_behind(pen, look, frame)
                 else:
-                    pen.box(eye, 11 + low, 6, 6, "eye")
-                    # Eyes on the board while it thinks, moving from side to side
-                    pen.rect(eye + (1 + frame * 2 if mood == "thinking" else 2), 13 + low + (1 if mood != "waiting" else 0), 2, 3, "pupil")
-            if mood == "pleased":
-                pen.rect(21, 19, 6, 1, "pupil"); pen.rect(20, 18, 1, 1, "pupil"); pen.rect(27, 18, 1, 1, "pupil")
-            # Paws on the edge of the table
-            pen.box(13, 31, 8, 5, "cat"); pen.rect(15, 34, 1, 2, "cat2"); pen.rect(18, 34, 1, 2, "cat2")
-            if mood != "moving":
-                pen.box(27, 31, 8, 5, "cat"); pen.rect(29, 34, 1, 2, "cat2"); pen.rect(32, 34, 1, 2, "cat2")
-            sheet.paste(pen.image, (frame * 48, row * 36))
-    sheet.save(f"{OUT}/opponent.png", optimize=True)
-    # The arm that reaches over the board, long enough for the far side
-    arm = Pen((10, 150), colors)
-    arm.rect(1, 0, 8, 144, "cat")
-    for y in range(4, 140, 9):
-        arm.rect(1, y, 8, 2, "cat2")
-    arm.box(0, 141, 10, 9, "cat"); arm.rect(3, 147, 1, 3, "cat2"); arm.rect(6, 147, 1, 3, "cat2")
-    arm.save("paw")
+                    seen_from_front(pen, look, mood, frame)
+                sheet.paste(pen.image, ((column * 2 + frame) * 48, row * 36))
+    sheet.save(f"{OUT}/opponents.png", optimize=True)
 
 
 for theme, theme_colors in THEMES.items():
@@ -486,4 +537,4 @@ for theme, theme_colors in THEMES.items():
     keys(theme, theme_colors)
 stroll(THEMES["light"])
 pieces()
-opponent(THEMES["light"])
+opponents(THEMES["light"])
