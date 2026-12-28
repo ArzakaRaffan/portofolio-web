@@ -22,8 +22,8 @@ a:hover > .entry h3 { color: var(--accent); }
 
 /* Where I write: a page on a desk on a roof, see rooftop() in scripts/room.py. The picture is 480 x 270 units.
    On a laptop it stays behind the page, on a phone it is above the page. */
-.write { --u: max(100vw / 480, 1.2px); --sky: calc(var(--u) * 170); position: relative; isolation: isolate; display: flow-root; max-width: 760px; margin: 0 auto; }
-.view { position: absolute; top: 0; left: calc(50% - 50vw); z-index: -1; width: 100vw; height: var(--sky); overflow: hidden; }
+.write { --u: max(100vw / 480, 1.2px); --sky: calc(var(--u) * 170); position: relative; isolation: isolate; display: flow-root; }
+.view { position: absolute; top: 0; left: 0; z-index: -1; width: 100vw; height: var(--sky); overflow: hidden; }
 .view .scene { --u: inherit; position: absolute; bottom: 0; left: 0; width: calc(var(--u) * 480); height: calc(var(--u) * 270); background: url(../public/assets/room/rooftop-light.png) 0 0 / 100% 100%; image-rendering: pixelated; }
 .view .cloud { top: calc(var(--u) * 66); animation-name: cross; } .view .cloud.late { top: calc(var(--u) * 92); }
 .view .train { top: calc(var(--u) * 197); animation: cross 26s linear -4s infinite; }
@@ -37,18 +37,38 @@ a:hover > .entry h3 { color: var(--accent); }
 @keyframes watch { 0% { background-position-x: calc(var(--u) * -400); } 94% { background-position-x: calc(var(--u) * -440); } }
 @keyframes bulbs { 50% { background-position-x: 100%; } }
 /* The four shadows of one step make the corners of the paper pixels too */
-.sheet { --paper: #fffdf8; display: flex; flex-direction: column; min-height: calc(100dvh - var(--sky)); margin-top: var(--sky); padding: 28px 20px; background: var(--paper); }
+.sheet { --paper: #fffdf8; display: flex; flex-direction: column; width: 100%; max-width: 760px; min-height: calc(100dvh - var(--sky)); margin: var(--sky) auto 0; padding: 28px 20px; background: var(--paper); }
 [data-theme="dark"] .sheet { --paper: #171c3a; --tint: #222950; }
 .sheet.tall { padding-block: 0 16px; }
 @media (min-width: 1000px) {
   .write { --u: max(100vw / 480, 100dvh / 270); }
   .view { position: fixed; left: 0; height: 100%; } .view .scene, .bulbs { left: calc(50vw - var(--u) * 240); }
   .view .cat { left: calc(var(--u) * 414); top: calc(var(--u) * 197); } .view .pet { left: calc(var(--u) * 416); top: calc(var(--u) * 208); }
-  .sheet { min-height: 0; margin: 64px 0; padding: 32px 48px 20px; box-shadow: 4px 0 var(--paper), -4px 0 var(--paper), 0 4px var(--paper), 0 -4px var(--paper), 0 14px 0 rgb(18 23 46 / 0.22); }
-  .sheet.tall { min-height: calc(100dvh - 56px); margin: 56px 0 0; box-shadow: 4px 0 var(--paper), -4px 0 var(--paper), 0 -4px var(--paper); }
+  .sheet { min-height: 0; margin: 64px auto; padding: 32px 48px 20px; box-shadow: 4px 0 var(--paper), -4px 0 var(--paper), 0 4px var(--paper), 0 -4px var(--paper), 0 14px 0 rgb(18 23 46 / 0.22); }
+  .sheet.tall { min-height: calc(100dvh - 56px); margin: 56px auto 0; box-shadow: 4px 0 var(--paper), -4px 0 var(--paper), 0 -4px var(--paper); }
   .sheet.small { max-width: 400px; margin: 12vh auto 60px; }
 }
-.sheet-icon { flex: none; width: 72px; height: 54px; background: url(../public/assets/room/pages.png) 0 0 / 200% 100%; image-rendering: pixelated; } .sheet-icon.done { background-position-x: 100%; }
+/* My posts are prints on a line, with the whole view behind them, also on a phone */
+.write:has(.wall) { --u: max(100vw / 480, 100lvh / 270); } .write:has(.wall) .view { position: fixed; height: 100lvh; }
+@media (max-width: 999px) { .write:has(.wall) .scene { left: max(var(--u) * -50, 100vw - var(--u) * 480); } }
+.wall { width: min(920px, 100% - 40px); margin: 0 auto; padding: calc(var(--u) * 26 + 8px) 0 calc(var(--u) * 56); pointer-events: none; } .wall > * { pointer-events: auto; }
+.line { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 52px 34px; margin-top: 40px; }
+.line li { position: relative; display: flex; }
+/* Every piece of the line is as wide as the screen, together they are one */
+.line li::before { content: ""; position: absolute; top: -9px; left: -100vw; z-index: -1; width: 200vw; height: 3px; background: #5a5fa6; } [data-theme="dark"] .line li::before { background: #7f86c4; }
+.write:has(.wall) { overflow-x: clip; }
+.print { --paper: #fffdf8; position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 12px 12px 10px; background: var(--paper); box-shadow: 3px 0 var(--paper), -3px 0 var(--paper), 0 3px var(--paper), 0 -3px var(--paper), 0 10px 0 rgb(18 23 46 / 0.2); transform-origin: 50% -6px; transition: transform 0.25s; }
+[data-theme="dark"] .print:not(.blank) { --paper: #dfe3f7; --ink: #1f2747; --soft: #57618a; --accent: #3a5bd0; color: var(--ink); }
+.line li:nth-child(3n + 1) .print { transform: rotate(-1deg); } .line li:nth-child(3n + 2) .print { transform: rotate(0.8deg); } .line li:nth-child(3n) .print { transform: rotate(-0.5deg); }
+.line li .print:is(:hover, :focus-within) { transform: rotate(0) translateY(-3px); }
+.print::before { content: ""; position: absolute; top: -18px; left: calc(50% - 10px); width: 21px; height: 33px; background: url(../public/assets/room/peg.png) 0 0 / 100% 100%; image-rendering: pixelated; }
+.print > :is(img, i) { width: 100%; height: auto; aspect-ratio: 8 / 5; margin-bottom: 12px; object-fit: cover; background-color: var(--tint); }
+.print > i { background: url(../public/assets/room/covers.png) calc(var(--cover) * 20%) 0 / 600% 100%; image-rendering: pixelated; }
+/* An empty place on the line, for the next one */
+.print.blank { align-items: center; justify-content: center; gap: 10px; padding: 24px; border: 3px dashed #7f86c4; background: color-mix(in srgb, var(--paper) 72%, transparent); box-shadow: none; text-align: center; font-size: 15px; } [data-theme="dark"] .print.blank { --paper: #171c3a; }
+.print.blank:hover { border-color: #ffb454; } .print.blank b { font-size: 17px; font-weight: 600; } .print.blank svg { width: 36px; fill: #ee8f2a; shape-rendering: crispEdges; }
+@media (max-width: 639px) { .print.blank { flex-flow: row wrap; padding: 20px; } .print.blank svg { width: 27px; } }
+.draft { padding: 2px 8px; background: #ffb454; color: #1f2747; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .view i:not(.startled) { animation-play-state: paused; } }
 
 /* The fields. 16px or more, or iOS zooms in on them. */
@@ -73,10 +93,8 @@ a:hover > .entry h3 { color: var(--accent); }
 .page .is-empty::before { content: attr(data-placeholder); float: left; height: 0; color: var(--soft); opacity: 0.75; pointer-events: none; }
 .page figure.is-empty::before { content: none; } .page figure.is-empty figcaption::before { content: "Caption, if you like"; float: left; height: 0; opacity: 0.75; pointer-events: none; }
 .page .ProseMirror-selectednode img { outline: 3px solid var(--accent); outline-offset: 2px; }
-.mine { position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
-.mine img { flex: none; width: 72px; height: 54px; border-radius: 6px; object-fit: cover; background: var(--tint); }
-.open { display: block; font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; } .mine:hover .open { color: var(--accent); }
-/* The whole row opens the post */
+.open { font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .print:hover .open { color: var(--accent); }
+/* The whole print opens the post */
 .open::after { content: ""; position: absolute; inset: 0; }
 .publish { width: min(520px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 0; background: var(--paper); color: inherit; }
 .postcard { height: 108px; margin: -24px -24px 20px; background: url(../public/assets/room/rooftop-light.png) 100% 50% / 720px auto; image-rendering: pixelated; }
