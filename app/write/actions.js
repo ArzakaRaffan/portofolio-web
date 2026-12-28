@@ -5,8 +5,16 @@ import { database, prepare } from "@/lib/posts";
 import { slugOf } from "@/lib/postText";
 import { isWriter, signIn, signOut } from "@/lib/writer";
 
+const TRIES = 10; // wrong passwords an hour, from everybody together
+
 export async function enter(_, form) {
+  const sql = await prepare();
+  // Counted before the password is checked, so many tries at once do not slip through
+  const [{ tries }] = await sql`INSERT INTO guesses (hour, tries) VALUES (date_trunc('hour', now()), 1)
+    ON CONFLICT (hour) DO UPDATE SET tries = guesses.tries + 1 RETURNING tries`;
+  if (tries > TRIES) return "Too many wrong passwords. Wait until the next hour.";
   if (!signIn(String(form.get("password")))) return "That is not the password.";
+  await sql`DELETE FROM guesses`;
   redirect("/write");
 }
 
