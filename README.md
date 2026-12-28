@@ -41,7 +41,7 @@ The cork board in the room reads and writes `app/api/notes`, a Postgres table on
 
 ## Blog
 
-I write at `/write`. Posts are Markdown and live with their pictures in the same Neon database as the notes, in the tables `posts` and `pictures`. It needs `BLOG_PASSWORD` in the Vercel project settings, at least 16 characters. Changing it signs out every browser.
+I write at `/write`. Posts are Markdown and live with their pictures in the same Neon database as the notes, in the tables `posts` and `pictures`. It needs `BLOG_PASSWORD` in the Vercel project settings, at least 8 characters. Changing it signs out every browser. After ten wrong passwords in an hour nobody can sign in until the next hour, but a browser that is already signed in keeps working.
 
 The browser makes a picture at most 1600 pixels wide before it uploads it, which also removes the location of a photo. The blog shows up in the menu and on the front page after the first published post.
 

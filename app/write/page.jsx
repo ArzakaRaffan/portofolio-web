@@ -2,10 +2,11 @@ import { leave } from "./actions";
 import { SignIn } from "./SignIn";
 import { prepare } from "@/lib/posts";
 import { day } from "@/lib/postText";
-import { isWriter, ready } from "@/lib/writer";
+import { isWriter, missing, ready } from "@/lib/writer";
 
 export default async function Write() {
-  if (!ready()) return <p>To write here, add BLOG_PASSWORD with at least 16 characters to the Vercel project settings, then redeploy.</p>;
+  if (missing()) return <p>This site does not see a BLOG_PASSWORD. Add it to this project in Vercel, for the Production environment, then redeploy.</p>;
+  if (!ready()) return <p>BLOG_PASSWORD is there, but it is too short. Make it at least 8 characters, then redeploy.</p>;
   if (!isWriter()) return <SignIn />;
 
   const sql = await prepare();
