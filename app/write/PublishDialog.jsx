@@ -13,6 +13,7 @@ export function PublishDialog({ title, doc, slug, live, busy, problem, onPublish
 
   return (
     <dialog ref={dialog} onClose={onClose} aria-labelledby="publish-title" className="publish">
+      <div className="postcard" />
       <h2 id="publish-title" className="text-[22px] font-semibold tracking-[-0.025em]">{live ? "It is online" : "Ready to publish?"}</h2>
       <p className="mt-1 text-[15px] text-soft">{live ? "Everybody can read it now." : "It will look like this on the front page and on the blog page."}</p>
       <div className="my-4 rounded-lg border border-line px-4"><PostCard title={title} doc={doc} published={new Date()} /></div>

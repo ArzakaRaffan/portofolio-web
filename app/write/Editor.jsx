@@ -3,9 +3,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
+import { DayNight } from "../_components/DayNight";
 import { remove, save } from "./actions";
 import { Picture } from "./picture";
 import { PublishDialog } from "./PublishDialog";
+import { Rooftop } from "./Rooftop";
 import { Toolbar } from "./Toolbar";
 import { upload } from "./upload";
 import { read, wordsOf } from "@/lib/postText";
@@ -28,10 +30,19 @@ export function Editor({ post }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [publishing, setPublishing] = useState(false);
+  const [writing, setWriting] = useState(false);
   const heading = useRef(null);
+  const pause = useRef(null);
   const backup = `post ${id ?? "new"}`;
   const words = wordsOf(read(body)).split(" ").filter(Boolean).length;
   const changed = title !== saved.title || body !== saved.body;
+
+  // The cat falls asleep again 8 seconds after the last key
+  const keepAwake = () => {
+    setWriting(true);
+    clearTimeout(pause.current);
+    pause.current = setTimeout(() => setWriting(false), 8000);
+  };
 
   const editor = useEditor({
     extensions: EXTENSIONS,
@@ -42,7 +53,7 @@ export function Editor({ post }) {
       handlePaste: (view, e) => take(e.clipboardData.files),
       handleDrop: (view, e, slice, moved) => !moved && take(e.dataTransfer.files, view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos),
     },
-    onUpdate: ({ editor: edited }) => setBody(JSON.stringify(edited.getJSON())),
+    onUpdate: ({ editor: edited }) => { setBody(JSON.stringify(edited.getJSON())); keepAwake(); },
     onCreate: ({ editor: created }) => {
       const kept = JSON.parse(localStorage.getItem(backup));
       if (!kept) return;
@@ -115,32 +126,35 @@ export function Editor({ post }) {
 
   return (
     <>
-      <div className="write-bar">
-        <div className="flex items-center gap-2 py-2">
-          <a href="/write" aria-label="My posts" title="My posts" className="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg></a>
-          <p role="status" className="mr-auto min-w-0 text-[14px] leading-tight text-soft">{message || state}</p>
-          {live
-            ? <button type="button" disabled={busy || !changed} onClick={() => store(true)} className="button main">Update</button>
-            : (
-              <>
-                <button type="button" disabled={busy || !changed} onClick={() => store(false)} className="button">Save</button>
-                <button type="button" disabled={busy} onClick={askToPublish} className="button main">Publish</button>
-              </>
-            )}
+      <Rooftop writing={writing} />
+      <div className="sheet tall">
+        <div className="write-bar">
+          <div className="flex items-center gap-2 py-2">
+            <a href="/write" aria-label="My posts" title="My posts" className="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg></a>
+            <p role="status" className="mr-auto min-w-0 text-[14px] leading-tight text-soft">{message || state}</p>
+            {live
+              ? <button type="button" disabled={busy || !changed} onClick={() => store(true)} className="button main">Update</button>
+              : (
+                <>
+                  <button type="button" disabled={busy || !changed} onClick={() => store(false)} className="button">Save</button>
+                  <button type="button" disabled={busy} onClick={askToPublish} className="button main">Publish</button>
+                </>
+              )}
+          </div>
+          {editor && <Toolbar editor={editor} onPictures={take} />}
         </div>
-        {editor && <Toolbar editor={editor} onPictures={take} />}
+
+        <textarea ref={heading} rows={1} value={title} onChange={(e) => { setTitle(e.target.value.replace(/\n/g, "")); keepAwake(); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); editor.commands.setTextSelection(0); editor.view.focus(); } }} maxLength={120} placeholder="Title" aria-label="Title" className="title-field" />
+        <EditorContent editor={editor} className="page" />
+
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3 text-[14px] text-soft">
+          <span className="mr-auto">{words} {words === 1 ? "word" : "words"}</span>
+          {live && <a href={`/blog/${slug}`} className="link">Read it</a>}
+          {live && <button type="button" disabled={busy} onClick={() => confirm("Take this post offline? It stays here as a draft.") && store(false)} className="py-2 hover:underline">Unpublish</button>}
+          {id && <button type="button" disabled={busy} onClick={() => confirm("Delete this post for good?") && (localStorage.removeItem(backup), remove(id))} className="py-2 hover:underline">Delete</button>}
+          <span className="text-ink"><DayNight /></span>
+        </div>
       </div>
-
-      <textarea ref={heading} rows={1} value={title} onChange={(e) => setTitle(e.target.value.replace(/\n/g, ""))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); editor.commands.focus("start"); } }} maxLength={120} placeholder="Title" aria-label="Title" className="title-field" />
-      <EditorContent editor={editor} className="page" />
-
-      <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line py-4 text-[14px] text-soft">
-        <span className="mr-auto">{words} {words === 1 ? "word" : "words"}</span>
-        {live && <a href={`/blog/${slug}`} className="link">Read it</a>}
-        {live && <button type="button" disabled={busy} onClick={() => confirm("Take this post offline? It stays here as a draft.") && store(false)} className="py-2 hover:underline">Unpublish</button>}
-        {id && <button type="button" disabled={busy} onClick={() => confirm("Delete this post for good?") && (localStorage.removeItem(backup), remove(id))} className="py-2 hover:underline">Delete</button>}
-      </div>
-
       {publishing && <PublishDialog title={title} doc={read(body)} slug={slug} live={live} busy={busy} problem={message} onPublish={() => store(true)} onClose={() => setPublishing(false)} />}
     </>
   );
