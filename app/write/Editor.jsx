@@ -1,148 +1,147 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import { Placeholder } from "@tiptap/extensions";
+import StarterKit from "@tiptap/starter-kit";
 import { remove, save } from "./actions";
-import { PostBody } from "../_components/PostBody";
+import { Picture } from "./picture";
+import { PublishDialog } from "./PublishDialog";
+import { Toolbar } from "./Toolbar";
+import { upload } from "./upload";
+import { read, wordsOf } from "@/lib/postText";
 
-const WIDEST = 1600; // pixels, enough for a sharp picture on the page
+const EMPTY = '{"type":"doc","content":[{"type":"paragraph"}]}';
+const EXTENSIONS = [
+  StarterKit.configure({ heading: { levels: [2, 3] }, underline: false, link: { openOnClick: false, defaultProtocol: "https", HTMLAttributes: { class: "link" } } }),
+  Picture,
+  Placeholder.configure({ showOnlyCurrent: false, placeholder: ({ editor }) => (editor.isEmpty ? "Tell the story. Pictures can be pasted or dropped in." : "") }),
+];
 
-/** Phone photos are huge. Drawing them again also drops the place they were taken. */
-async function shrink(file) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, WIDEST / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const size = `w=${canvas.width}&h=${canvas.height}`;
-  if (file.type === "image/gif") return { picture: file, size }; // would stop moving
-
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const encode = (type) => new Promise((done) => canvas.toBlob(done, type, 0.82));
-  const webp = await encode("image/webp");
-  if (webp.type === "image/webp") return { picture: webp, size };
-  // Safari can not write WebP, and JPEG has no transparency
-  ctx.globalCompositeOperation = "destination-over";
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  return { picture: await encode("image/jpeg"), size };
-}
-
-async function upload(file) {
-  const { picture, size } = await shrink(file);
-  const res = await fetch("/api/pictures", { method: "POST", headers: { "Content-Type": picture.type }, body: picture });
-  if (!res.ok) throw new Error(res.status < 500 ? (await res.json()).error : "The picture did not arrive. Try again.");
-  return `${(await res.json()).url}?${size}`;
-}
-
+/** Looks like the page it becomes, because both use the styles of .post. */
 export function Editor({ post }) {
   const [id, setId] = useState(post?.id);
   const [slug, setSlug] = useState(post?.slug);
   const [live, setLive] = useState(post?.live ?? false);
   const [title, setTitle] = useState(post?.title ?? "");
-  const [body, setBody] = useState(post?.body ?? "");
-  const [preview, setPreview] = useState(false);
+  const [body, setBody] = useState(post?.body ?? EMPTY);
+  const [saved, setSaved] = useState({ title, body });
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("");
-  const text = useRef(null);
-  const saved = useRef({ title, body });
+  const [message, setMessage] = useState("");
+  const [publishing, setPublishing] = useState(false);
+  const heading = useRef(null);
   const backup = `post ${id ?? "new"}`;
+  const words = wordsOf(read(body)).split(" ").filter(Boolean).length;
+  const changed = title !== saved.title || body !== saved.body;
+
+  const editor = useEditor({
+    extensions: EXTENSIONS,
+    content: read(body),
+    immediatelyRender: false,
+    editorProps: {
+      attributes: { class: "post", "aria-label": "Text" },
+      handlePaste: (view, e) => take(e.clipboardData.files),
+      handleDrop: (view, e, slice, moved) => !moved && take(e.dataTransfer.files, view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos),
+    },
+    onUpdate: ({ editor: edited }) => setBody(JSON.stringify(edited.getJSON())),
+    onCreate: ({ editor: created }) => {
+      const kept = JSON.parse(localStorage.getItem(backup));
+      if (!kept) return;
+      setTitle(kept.title);
+      created.commands.setContent(read(kept.body));
+      setMessage("Brought back what you had not saved.");
+    },
+  });
 
   // What I type is also kept in this browser, in case the tab closes before I save
   useEffect(() => {
-    const kept = JSON.parse(localStorage.getItem(backup));
-    if (!kept) return;
-    setTitle(kept.title);
-    setBody(kept.body);
-    setStatus("Brought back what you had not saved.");
-  }, []);
-  useEffect(() => {
-    if (title !== saved.current.title || body !== saved.current.body) localStorage.setItem(backup, JSON.stringify({ title, body }));
-  }, [title, body]);
+    if (changed) localStorage.setItem(backup, JSON.stringify({ title, body }));
+  }, [title, body]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The title grows with its lines
+  useLayoutEffect(() => {
+    heading.current.style.height = "auto";
+    heading.current.style.height = `${heading.current.scrollHeight}px`;
+  }, [title]);
 
   const store = async (visible) => {
     setBusy(true);
-    setStatus("Saving...");
+    setMessage("Saving...");
     try {
       const answer = await save({ id, title, body, live: visible });
-      if (answer.error) return setStatus(answer.error);
-      saved.current = { title, body };
+      if (answer.error) { setMessage(answer.error); return false; }
+      setSaved({ title, body });
       localStorage.removeItem(backup);
       if (!id) history.replaceState(null, "", `/write/edit?id=${answer.id}`);
       setId(answer.id);
       setSlug(answer.slug);
       setLive(visible);
-      setStatus(visible ? "Everybody can read it now." : "Saved. Only you can see it.");
+      setMessage("");
+      return true;
     } catch {
-      setStatus("Could not save. The text is still in this browser, try again.");
+      setMessage("Could not save. The text is still in this browser, try again.");
+      return false;
     } finally {
       setBusy(false);
     }
   };
 
-  // Puts something around the selected words, or in front of the line
-  const wrap = (before, after = "") => {
-    const { selectionStart: from, selectionEnd: to, value } = text.current;
-    const start = after ? from : value.lastIndexOf("\n", from - 1) + 1;
-    text.current.setRangeText(before + value.slice(start, to) + after, start, to, "end");
-    if (after) text.current.setSelectionRange(start + before.length, to + before.length);
-    text.current.focus();
-    setBody(text.current.value);
-  };
-
-  const addPictures = async (files) => {
-    const pictures = [...files].filter((file) => file.type.startsWith("image/"));
-    if (!pictures.length) return;
+  const addPictures = async (pictures, at) => {
     setBusy(true);
     try {
+      if (at !== undefined) editor.commands.setTextSelection(at);
       for (const [i, picture] of pictures.entries()) {
-        setStatus(`Uploading picture ${i + 1} of ${pictures.length}...`);
-        const url = await upload(picture);
-        const { selectionStart: at, value } = text.current;
-        const space = !at || value.slice(0, at).endsWith("\n\n") ? "" : "\n\n";
-        text.current.setRangeText(`${space}![](${url})\n\n`, at, text.current.selectionEnd, "end");
-        setBody(text.current.value);
+        setMessage(`Uploading picture ${i + 1} of ${pictures.length}...`);
+        const attrs = await upload(picture);
+        editor.chain().focus().addPicture(attrs).run();
       }
-      setStatus("Words between the square brackets become the caption.");
+      setMessage("");
     } catch (error) {
-      setStatus(error.message);
+      setMessage(error.message);
     } finally {
       setBusy(false);
     }
   };
-  const take = (e, { files }) => {
-    if (!files.length) return;
-    e.preventDefault();
-    addPictures(files);
+  const take = (files, at) => {
+    const pictures = [...files].filter((file) => file.type.startsWith("image/"));
+    if (pictures.length) addPictures(pictures, at);
+    return pictures.length > 0;
   };
+
+  const askToPublish = () => {
+    if (title.trim()) setPublishing(true);
+    else { setMessage("Give it a title first."); heading.current.focus(); }
+  };
+  const state = live ? (changed ? "Published, with changes not online yet" : "Published") : changed ? "Not saved yet" : id ? "Draft saved" : "New post";
 
   return (
     <>
-      <p className="mb-6 text-[14px]"><a href="/write" className="link">My posts</a></p>
-      <textarea rows={1} value={title} onChange={(e) => setTitle(e.target.value.replace(/\n/g, ""))} maxLength={120} placeholder="Title" aria-label="Title" className="title-field" />
-      <div className="tools" role="toolbar" aria-label="Formatting">
-        <button type="button" aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? "Back to writing" : "Preview"}</button>
-        {!preview && (
-          <>
-            <label className="tool">Picture<input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { addPictures(e.target.files); e.target.value = ""; }} /></label>
-            <button type="button" onClick={() => wrap("## ")}>Heading</button>
-            <button type="button" onClick={() => wrap("**", "**")}>Bold</button>
-            <button type="button" onClick={() => wrap("*", "*")}>Italic</button>
-            <button type="button" onClick={() => wrap("[", "](https://)")}>Link</button>
-            <button type="button" onClick={() => wrap("> ")}>Quote</button>
-            <button type="button" onClick={() => wrap("- ")}>List</button>
-          </>
-        )}
+      <div className="write-bar">
+        <div className="flex items-center gap-2 py-2">
+          <a href="/write" aria-label="My posts" title="My posts" className="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg></a>
+          <p role="status" className="mr-auto min-w-0 text-[14px] leading-tight text-soft">{message || state}</p>
+          {live
+            ? <button type="button" disabled={busy || !changed} onClick={() => store(true)} className="button main">Update</button>
+            : (
+              <>
+                <button type="button" disabled={busy || !changed} onClick={() => store(false)} className="button">Save</button>
+                <button type="button" disabled={busy} onClick={askToPublish} className="button main">Publish</button>
+              </>
+            )}
+        </div>
+        {editor && <Toolbar editor={editor} onPictures={take} />}
       </div>
-      {preview && <div className="min-h-[55vh] pt-6"><PostBody>{body}</PostBody></div>}
-      {/* Stays on the page, so the cursor keeps its place */}
-      <textarea ref={text} hidden={preview} value={body} onChange={(e) => setBody(e.target.value)} onPaste={(e) => take(e, e.clipboardData)} onDrop={(e) => take(e, e.dataTransfer)} placeholder="Write here. Pictures can be pasted or dropped in." aria-label="Text" className="body-field pt-6" />
-      <div className="save">
-        <button type="button" disabled={busy} onClick={() => store(true)} className="button main">{live ? "Update" : "Publish"}</button>
-        <button type="button" disabled={busy} onClick={() => store(false)} className="button">{live ? "Unpublish" : "Save draft"}</button>
-        {live && <a href={`/blog/${slug}`} className="link text-[15px]">Read it</a>}
-        {id && <button type="button" disabled={busy} onClick={() => confirm("Delete this post for good?") && (localStorage.removeItem(backup), remove(id))} className="text-[15px] text-soft hover:underline">Delete</button>}
-        <p role="status" className="w-full text-[14px] text-soft sm:ml-auto sm:w-auto">{status}</p>
+
+      <textarea ref={heading} rows={1} value={title} onChange={(e) => setTitle(e.target.value.replace(/\n/g, ""))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); editor.commands.focus("start"); } }} maxLength={120} placeholder="Title" aria-label="Title" className="title-field" />
+      <EditorContent editor={editor} className="page" />
+
+      <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line py-4 text-[14px] text-soft">
+        <span className="mr-auto">{words} {words === 1 ? "word" : "words"}</span>
+        {live && <a href={`/blog/${slug}`} className="link">Read it</a>}
+        {live && <button type="button" disabled={busy} onClick={() => confirm("Take this post offline? It stays here as a draft.") && store(false)} className="py-2 hover:underline">Unpublish</button>}
+        {id && <button type="button" disabled={busy} onClick={() => confirm("Delete this post for good?") && (localStorage.removeItem(backup), remove(id))} className="py-2 hover:underline">Delete</button>}
       </div>
+
+      {publishing && <PublishDialog title={title} doc={read(body)} slug={slug} live={live} busy={busy} problem={message} onPublish={() => store(true)} onClose={() => setPublishing(false)} />}
     </>
   );
 }
