@@ -442,7 +442,9 @@ def rooftop(name, colors):
             pen.oval(x, y, size, size, "#ddd3b4")
         scatter = random.Random(8)
         for _ in range(110):
-            pen.rect(scatter.randrange(480), scatter.randrange(130), 1, 1, "star")
+            x, y = scatter.randrange(480), scatter.randrange(130)
+            # Dimmer where the heading of my posts is, or they look like full stops
+            pen.rect(x, y, 1, 1, "hills" if 22 < y < 92 else "star")
     pen.poly([(0, 196), (46, 160), (70, 172), (104, 148), (150, 184), (196, 196)], "hills"); pen.poly([(270, 196), (330, 172), (366, 180), (410, 166), (480, 190), (480, 200), (270, 200)], "hills")
     skyline(pen, 21, 214, (28, 58), (12, 22), "far", "lit", 0.05, 480)
     skyline(pen, 5, 214, (20, 44), (14, 26), "mid", "lit", 0.12, 480)
@@ -522,22 +524,79 @@ def steam():
     sheet.save(f"{OUT}/steam.png", optimize=True)
 
 
-def pages(colors):
-    """A draft with a pencil on it, and a finished page with a picture."""
-    sheet = Image.new("RGBA", (72, 27))
-    for frame in range(2):
-        pen = Pen((36, 27), colors)
-        pen.rect(0, 0, 36, 27, "paper1" if frame else "belly"); pen.rect(8, 3, 19, 24, "pale"); pen.rect(11, 6, 10, 2, "sleep")
-        if frame:
-            pen.rect(11, 10, 13, 8, "paper2"); pen.rect(11, 15, 13, 3, "leaf"); pen.rect(20, 11, 2, 2, "amber")
-        for y in ((20, 23) if frame else (10, 13, 16)):
-            pen.rect(11, y, 13 if y % 2 else 10, 1, "trim")
-        if not frame:
-            for step in range(9):
-                pen.rect(19 + step, 21 - step, 3, 2, "amber")
-            pen.rect(18, 22, 2, 2, "pupil"); pen.rect(28, 11, 3, 3, "paper2")
-        sheet.paste(pen.image, (36 * frame, 0))
-    sheet.save(f"{OUT}/pages.png", optimize=True)
+def covers(colors):
+    """Six pictures for posts that have none, 64 x 40 each, next to each other."""
+    sheet = Image.new("RGBA", (64 * 6, 40))
+    prints = [Pen((64, 40), colors) for _ in range(6)]
+    night, rain, monas, hills, story, shelf = prints
+
+    # The cat on a roof under the moon
+    for band, color in enumerate(("#1a1f52", "#262762", "#3b3176", "#573f86")):
+        night.rect(0, band * 9, 64, 40, color)
+    night.oval(36, 4, 21, 21, "#3b3a7c"); night.oval(39, 7, 15, 15, "#f3ecd2"); night.oval(42, 10, 3, 3, "#ddd3b4"); night.oval(47, 14, 4, 4, "#ddd3b4")
+    for x, y in ((5, 4), (14, 9), (24, 3), (30, 12), (9, 17), (60, 3), (20, 16), (61, 22)):
+        night.rect(x, y, 1, 1, "#c3cdf5")
+    night.poly([(0, 34), (24, 27), (63, 36), (63, 40), (0, 40)], "#13173e"); night.rect(46, 26, 8, 10, "#13173e"); night.rect(45, 25, 10, 2, "#1e2150")
+    night.box(17, 19, 10, 10, "cat"); night.box(16, 12, 11, 9, "cat"); night.rect(16, 10, 3, 3, "cat"); night.rect(24, 10, 3, 3, "cat"); night.rect(19, 15, 1, 2, "pupil"); night.rect(23, 15, 1, 2, "pupil")
+    night.rect(21, 12, 1, 2, "cat2"); night.box(20, 22, 4, 6, "belly"); night.rect(27, 26, 5, 2, "cat"); night.rect(31, 21, 2, 6, "cat"); night.rect(31, 20, 2, 2, "cat2")
+
+    # Coffee while it rains
+    rain.rect(0, 0, 64, 40, "#7f93d4"); rain.rect(0, 16, 64, 24, "#93a6df")
+    for x, y, w in ((0, 17, 9), (11, 12, 8), (22, 19, 10), (35, 10, 9), (46, 16, 7), (55, 13, 9)):
+        rain.rect(x, y, w, 20, "#6b7dc4")
+    drops = random.Random(6)
+    for _ in range(34):
+        rain.rect(drops.randrange(64), drops.randrange(30), 1, 3, "#d3dcf9")
+    rain.rect(41, 0, 2, 31, "pale"); rain.rect(0, 30, 64, 10, "#c08a55"); rain.rect(0, 30, 64, 2, "#dca873")
+    mug(rain, 13, 17)
+    for x, y in ((18, 13), (19, 11), (18, 9), (24, 14), (25, 12), (24, 10), (25, 8)):
+        rain.rect(x, y, 1, 2, "pale")
+
+    # Monas in the evening
+    for band, color in enumerate(("#c0b2ea", "#efc3d8", "#fccbc4", "#ffd6ae", "#ffe2a4")):
+        monas.rect(0, band * 8, 64, 40, color)
+    monas.oval(32, 11, 24, 24, "#ffdf9c"); monas.oval(35, 14, 18, 18, "#fff0c2")
+    for x, y, w in ((0, 25, 8), (8, 21, 7), (27, 24, 8), (36, 28, 9), (46, 23, 7), (54, 26, 10)):
+        monas.rect(x, y, w, 15, "#b79fd8")
+    monas.rect(19, 9, 4, 26, "#6764ae"); monas.rect(14, 9, 14, 3, "#6764ae"); monas.rect(16, 7, 10, 2, "#6764ae"); monas.rect(19, 3, 4, 4, "amber"); monas.rect(20, 1, 2, 2, "amber")
+    monas.poly([(9, 35), (32, 35), (27, 31), (14, 31)], "#6764ae"); monas.rect(0, 34, 64, 6, "#4d5597")
+    for x in range(-3, 64, 9):
+        monas.oval(x, 32, 11, 8, "#4d5597")
+
+    # A train through the hills
+    hills.rect(0, 0, 64, 40, "#a9c4f7"); hills.rect(0, 12, 64, 28, "#cfe0fb"); hills.oval(44, 4, 11, 11, "sun")
+    hills.rect(6, 8, 16, 3, "pale"); hills.rect(10, 5, 8, 3, "pale"); hills.rect(28, 13, 12, 2, "pale")
+    hills.poly([(0, 26), (15, 13), (32, 26)], "#8ea3dc"); hills.poly([(20, 26), (41, 16), (64, 26)], "#a4b6e6"); hills.poly([(15, 13), (11, 17), (19, 17)], "pale")
+    hills.rect(0, 25, 64, 15, "#76bda3"); hills.oval(-14, 27, 56, 26, "leaf"); hills.oval(30, 30, 50, 24, "leaf2")
+    hills.rect(0, 26, 64, 2, "#56699f")
+    for x in (3, 20, 37):
+        hills.rect(x, 18, 16, 8, "pale"); hills.rect(x, 23, 16, 1, "amber")
+        for window in (2, 6, 10):
+            hills.rect(x + window, 20, 3, 2, "mid")
+    hills.rect(53, 20, 2, 6, "pale"); hills.rect(55, 22, 1, 4, "pale")
+
+    # The typewriter
+    story.rect(0, 0, 64, 40, "#f8b9c8"); story.rect(0, 30, 64, 10, "#e08ea6")
+    story.rect(20, 3, 24, 16, "pale"); story.rect(23, 6, 12, 2, "sleep"); story.rect(23, 10, 18, 1, "trim"); story.rect(23, 13, 15, 1, "trim")
+    story.box(13, 17, 38, 4, "dark"); story.box(10, 17, 4, 4, "amber"); story.box(50, 17, 4, 4, "amber"); story.box(16, 21, 32, 8, "leaf"); story.rect(20, 22, 24, 3, "dark"); story.box(12, 27, 40, 9, "leaf"); story.rect(13, 34, 38, 2, "leaf2")
+    for row in range(2):
+        for key in range(8):
+            story.rect(16 + row + key * 4, 29 + row * 3, 2, 1, "pale")
+
+    # Things on a shelf
+    shelf.rect(0, 0, 64, 40, "#aee3d2"); shelf.rect(0, 32, 64, 3, "#c08a55"); shelf.rect(0, 35, 64, 5, "#92cfbb")
+    cactus(shelf, 5, 6)
+    shelf.box(27, 17, 21, 15, "dark"); shelf.rect(27, 22, 21, 5, "cat2"); shelf.box(32, 14, 9, 4, "dark"); shelf.oval(32, 19, 11, 11, "pale"); shelf.oval(34, 21, 7, 7, "case"); shelf.rect(36, 23, 2, 2, "code"); shelf.rect(43, 19, 3, 2, "amber")
+    for x, h, cover in ((51, 19, "cat"), (55, 22, "sleep"), (59, 17, "paper2")):
+        shelf.rect(x, 32 - h, 4, h, cover); shelf.rect(x + 1, 35 - h, 2, 2, "pale")
+
+    for i, pen in enumerate(prints):
+        sheet.paste(pen.image, (64 * i, 0))
+    sheet.save(f"{OUT}/covers.png", optimize=True)
+
+    peg = Pen((7, 11), colors)
+    peg.box(0, 0, 7, 11, "cork"); peg.rect(3, 0, 1, 11, "cork2"); peg.rect(0, 5, 7, 1, "pale"); peg.rect(1, 10, 5, 1, "cork2")
+    peg.save("peg")
 
 
 def pieces():
@@ -676,7 +735,7 @@ for theme, theme_colors in THEMES.items():
     keys(theme, theme_colors)
     rooftop(theme, theme_colors)
 steam()
-pages(THEMES["light"])
+covers(THEMES["light"])
 stroll(THEMES["light"])
 pieces()
 opponents(THEMES["light"])
