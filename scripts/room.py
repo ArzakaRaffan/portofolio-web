@@ -55,10 +55,10 @@ class Pen:
         self.image.save(f"{OUT}/{name}.png", optimize=True)
 
 
-def skyline(pen, seed, base, heights, widths, color, lit, chance):
+def skyline(pen, seed, base, heights, widths, color, lit, chance, end=270):
     spread = random.Random(seed)
     x = -4
-    while x < 270:
+    while x < end:
         w, h = spread.randint(*widths), spread.randint(*heights)
         pen.rect(x, base - h, w, h, color)
         if spread.random() < 0.4:
@@ -305,6 +305,24 @@ def cat(name, colors):
     sheet.save(f"{OUT}/cat-{name}.png", optimize=True)
 
 
+def mug(pen, x, y):
+    pen.box(x, y, 17, 18, "pale"); pen.rect(x + 17, y + 4, 4, 2, "pale"); pen.rect(x + 19, y + 6, 2, 6, "pale"); pen.rect(x + 17, y + 12, 4, 2, "pale"); pen.rect(x + 2, y + 1, 13, 2, "cat2")
+    pen.rect(x + 4, y + 7, 9, 6, "cat"); pen.rect(x + 4, y + 5, 2, 2, "cat"); pen.rect(x + 11, y + 5, 2, 2, "cat"); pen.rect(x + 6, y + 9, 1, 2, "pupil"); pen.rect(x + 10, y + 9, 1, 2, "pupil")
+
+
+def headphones(pen, x, y):
+    pen.oval(x + 2, y, 24, 22, "dark"); pen.oval(x + 5, y + 3, 18, 18, "desk"); pen.rect(x + 2, y + 14, 24, 9, "desk")
+    for cup, pad in ((0, 5), (21, 19)):
+        pen.box(x + cup, y + 10, 7, 11, "amber"); pen.box(x + pad, y + 11, 4, 9, "dark")
+
+
+def cactus(pen, x, y):
+    pen.box(x + 5, y + 2, 7, 15, "leaf"); pen.box(x, y + 6, 4, 6, "leaf"); pen.rect(x + 3, y + 10, 2, 2, "leaf"); pen.box(x + 13, y + 4, 4, 6, "leaf"); pen.rect(x + 12, y + 8, 2, 2, "leaf")
+    for dx, dy in ((7, 5), (9, 8), (7, 11), (1, 8), (15, 6)):
+        pen.rect(x + dx, y + dy, 1, 1, "leaf2")
+    pen.rect(x + 7, y, 3, 2, "code2"); pen.box(x + 1, y + 15, 15, 4, "cat"); pen.rect(x + 3, y + 19, 11, 7, "cat"); pen.rect(x + 3, y + 19, 11, 1, "cat2")
+
+
 def pov(name, colors):
     """The desk from my chair, in front of the screen: its stand, a mug, a mouse, a gamepad, headphones and a cactus."""
     pen = Pen((250, 46), colors)
@@ -315,23 +333,14 @@ def pov(name, colors):
     # Mat under the keyboard and the mouse
     pen.box(78, 30, 114, 17, "rug"); pen.rect(79, 31, 112, 1, "rug2")
     pen.box(174, 32, 11, 14, "pale"); pen.rect(179, 33, 1, 4, "trim")
-    # Mug with a cat on it
-    pen.box(16, 12, 17, 18, "pale"); pen.rect(33, 16, 4, 2, "pale"); pen.rect(35, 18, 2, 6, "pale"); pen.rect(33, 24, 4, 2, "pale"); pen.rect(18, 13, 13, 2, "cat2")
-    pen.rect(20, 19, 9, 6, "cat"); pen.rect(20, 17, 2, 2, "cat"); pen.rect(27, 17, 2, 2, "cat"); pen.rect(22, 21, 1, 2, "pupil"); pen.rect(26, 21, 1, 2, "pupil")
+    mug(pen, 16, 12)
     # Gamepad
     pen.box(46, 30, 28, 10, "pale"); pen.box(46, 33, 8, 11, "pale"); pen.box(66, 33, 8, 11, "pale"); pen.rect(54, 39, 12, 1, "trim")
     pen.rect(49, 34, 5, 1, "pupil"); pen.rect(51, 32, 1, 5, "pupil"); pen.box(54, 35, 4, 4, "mid"); pen.box(62, 35, 4, 4, "mid"); pen.rect(58, 32, 4, 1, "amber")
     for x, y, color in ((69, 32, "leaf"), (67, 34, "code"), (71, 34, "cat"), (69, 36, "amber")):
         pen.rect(x, y, 1, 1, color)
-    # Headphones
-    pen.oval(200, 23, 24, 22, "dark"); pen.oval(203, 26, 18, 18, "desk"); pen.rect(200, 37, 24, 9, "desk")
-    for x, pad in ((198, 203), (219, 217)):
-        pen.box(x, 33, 7, 11, "amber"); pen.box(pad, 34, 4, 9, "dark")
-    # Cactus
-    pen.box(230, 3, 7, 15, "leaf"); pen.box(225, 7, 4, 6, "leaf"); pen.rect(228, 11, 2, 2, "leaf"); pen.box(238, 5, 4, 6, "leaf"); pen.rect(237, 9, 2, 2, "leaf")
-    for x, y in ((232, 6), (234, 9), (232, 12), (226, 9), (240, 7)):
-        pen.rect(x, y, 1, 1, "leaf2")
-    pen.rect(232, 1, 3, 2, "code2"); pen.box(226, 16, 15, 4, "cat"); pen.rect(228, 20, 11, 7, "cat"); pen.rect(228, 20, 11, 1, "cat2")
+    headphones(pen, 198, 23)
+    cactus(pen, 225, 1)
     pen.save(f"pov-{name}")
 
 
@@ -399,6 +408,136 @@ PIECES = {
     "q": ("       #", "  #   ###   #", "  #    #    #", "  ##  ###  ##", "  ##  ###  ##", "  ###########", "   #########", "   #########", "    #######", "     #####", "     #####", "     #####", "    #######", "   #########", "   #########"),
     "k": ("       #", "     #####", "       #", "      ###", "  ###  #  ###", " ##### # #####", " #############", " #############", "  ###########", "   #########", "    #######", "    #######", "    #######", "   #########", "   #########"),
 }
+
+
+ROOFTOP = {
+    "light": dict(
+        dusk=["#8f9fe4", "#a6a9ea", "#c0b2ea", "#d9bbe4", "#efc3d8", "#fccbc4", "#ffd6ae", "#ffe2a4"], sun="#fff0c2", halo="#ffdf9c", hills="#d3b3dc", far="#b79fd8", mid="#8f84c8", near="#6764ae", lit="#ffe3a8", tree="#4d5597", rail="#474d8e",
+        desk="#4a5c9e", desk2="#35447f", edge="#5d70b4", wire="#5a5fa6", star=None),
+    "dark": dict(
+        dusk=["#0b0f2c", "#10153a", "#171b49", "#212258", "#2e2a67", "#403274", "#573c7e", "#714a84"], sun="#f3ecd2", halo="#23265c", hills="#362f6b", far="#2b2a62", mid="#1e2150", near="#13173e", lit="#ffcf87", tree="#0e1232", rail="#0a0d28",
+        desk="#39478a", desk2="#28336a", edge="#4a5a9f", wire="#0a0d28", star="#c3cdf5"),
+}
+
+
+def rooftop(name, colors):
+    """Where I write: a desk on a roof in Jakarta, at sunset or at night. The page covers the middle on a laptop."""
+    pen = Pen((480, 270), {**colors, **ROOFTOP[name]})
+    dusk = pen.colors["dusk"]
+    for band, color in enumerate(dusk):
+        top = band * 26
+        pen.rect(0, top, 480, 270 - top, color)
+        # Two rows of dots soften the step to the next colour
+        for x in range(0, 480, 2):
+            if band:
+                pen.rect(x, top - 1, 1, 1, color); pen.rect(x + 1, top, 1, 1, dusk[band - 1])
+        for x in range(0, 480, 4):
+            if band:
+                pen.rect(x + 1, top - 3, 1, 1, color); pen.rect(x + 2, top + 2, 1, 1, dusk[band - 1])
+    if name == "light":
+        pen.oval(384, 132, 60, 60, "halo"); pen.oval(392, 140, 44, 44, "sun")
+    else:
+        pen.oval(404, 86, 48, 48, "halo"); pen.oval(412, 94, 32, 32, "sun")
+        for x, y, size in ((420, 102, 6), (432, 108, 4), (424, 115, 5), (434, 99, 3)):
+            pen.oval(x, y, size, size, "#ddd3b4")
+        scatter = random.Random(8)
+        for _ in range(110):
+            pen.rect(scatter.randrange(480), scatter.randrange(130), 1, 1, "star")
+    pen.poly([(0, 196), (46, 160), (70, 172), (104, 148), (150, 184), (196, 196)], "hills"); pen.poly([(270, 196), (330, 172), (366, 180), (410, 166), (480, 190), (480, 200), (270, 200)], "hills")
+    skyline(pen, 21, 214, (28, 58), (12, 22), "far", "lit", 0.05, 480)
+    skyline(pen, 5, 214, (20, 44), (14, 26), "mid", "lit", 0.12, 480)
+    # Monas
+    pen.rect(63, 128, 8, 86, "near"); pen.rect(61, 160, 12, 54, "near"); pen.rect(54, 122, 26, 5, "near"); pen.rect(57, 118, 20, 4, "near"); pen.poly([(34, 208), (100, 208), (88, 196), (46, 196)], "near")
+    pen.rect(63, 110, 8, 8, "amber"); pen.rect(65, 105, 4, 5, "amber"); pen.rect(66, 102, 2, 3, "sun")
+    skyline(pen, 33, 214, (8, 26), (12, 24), "near", "lit", 0.18, 480)
+    pen.rect(0, 206, 480, 3, "rail")
+    for x in range(10, 480, 40):
+        pen.rect(x, 209, 5, 14, "rail")
+    crowns = random.Random(3)
+    for x in range(-6, 480, 13):
+        pen.oval(x, 210 + crowns.randrange(5), 19, 20, "tree")
+
+    pen.rect(0, 224, 480, 46, "desk"); pen.rect(0, 224, 480, 2, "edge")
+    for x, y, w in ((40, 236, 26), (6, 258, 34), (120, 246, 40), (200, 262, 30), (300, 240, 36), (350, 260, 28), (442, 262, 30)):
+        pen.rect(x, y, w, 1, "desk2")
+    # Lamp
+    pen.rect(16, 186, 2, 46, "dark"); pen.box(8, 231, 18, 4, "dark"); pen.poly([(9, 172), (25, 172), (31, 188), (3, 188)], "lamp"); pen.rect(3, 188, 29, 1, "amber2"); pen.rect(14, 170, 6, 2, "dark")
+    # Books with a plant on top
+    for x, y, w, h, cover, label in ((34, 232, 40, 7, "paper1", "case"), (37, 225, 35, 7, "cat", "pale"), (33, 219, 37, 6, "paper3", "case")):
+        pen.box(x, y, w, h, cover); pen.rect(x + 5, y + 2, 2, h - 4, label); pen.rect(x + w - 9, y + 2, 5, h - 4, label)
+    for x, y, w in ((44, 200, 4), (49, 196, 4), (54, 199, 4), (41, 204, 5), (56, 203, 5)):
+        pen.box(x, y, w, 10, "leaf"); pen.rect(x + 1, y + 2, 1, 7, "leaf2")
+    pen.box(43, 210, 16, 3, "pale"); pen.rect(45, 213, 12, 6, "pale"); pen.rect(45, 213, 12, 1, "trim")
+    mug(pen, 76, 238)
+    # Pencil
+    pen.rect(12, 250, 26, 2, "amber"); pen.rect(38, 250, 2, 2, "belly"); pen.rect(40, 250, 1, 2, "pupil"); pen.rect(9, 250, 3, 2, "paper2")
+    # Typewriter
+    pen.rect(222, 196, 36, 26, "pale"); pen.rect(226, 201, 20, 1, "sleep"); pen.rect(226, 205, 26, 1, "trim"); pen.rect(226, 209, 23, 1, "trim")
+    pen.box(208, 219, 64, 6, "dark"); pen.box(202, 220, 7, 4, "amber"); pen.box(271, 220, 7, 4, "amber")
+    pen.box(212, 224, 56, 14, "leaf"); pen.rect(218, 227, 44, 5, "dark"); pen.box(206, 236, 68, 18, "leaf"); pen.rect(206, 250, 68, 3, "leaf2")
+    for row in range(3):
+        for key in range(12 - row):
+            pen.rect(212 + row * 2 + key * 5, 239 + row * 4, 3, 2, "pale")
+    # Film camera, instant photos and a chess knight
+    pen.box(172, 240, 26, 15, "dark"); pen.rect(172, 246, 26, 4, "cat2"); pen.box(178, 237, 10, 4, "dark"); pen.oval(179, 242, 12, 12, "pale"); pen.oval(181, 244, 8, 8, "case"); pen.rect(183, 246, 2, 2, "code"); pen.rect(192, 242, 3, 2, "amber")
+    for x, y, picture in ((286, 244, "paper2"), (300, 249, "paper3")):
+        pen.rect(x, y, 15, 17, "pale"); pen.rect(x + 2, y + 2, 11, 10, picture); pen.rect(x + 2, y + 8, 11, 4, "leaf" if picture == "paper3" else "sleep")
+    pen.box(386, 246, 13, 4, "pale"); pen.rect(388, 239, 9, 7, "pale"); pen.box(387, 230, 11, 9, "pale"); pen.rect(384, 234, 5, 4, "pale"); pen.rect(394, 227, 3, 4, "pale"); pen.rect(389, 232, 1, 2, "pupil"); pen.rect(388, 245, 9, 1, "trim")
+    headphones(pen, 402, 242)
+    cactus(pen, 456, 208)
+    if name == "dark":
+        # Soft light around the lamp
+        glow = Image.new("RGBA", pen.image.size)
+        for size, alpha in ((60, 14), (40, 18)):
+            ring = Image.new("RGBA", pen.image.size)
+            ImageDraw.Draw(ring).ellipse((17 - size // 2, 196 - size // 2, 17 + size // 2, 196 + size // 2), fill=(255, 207, 135, alpha))
+            glow = Image.alpha_composite(glow, ring)
+        pen.image = Image.alpha_composite(pen.image, glow)
+    pen.save(f"rooftop-{name}")
+
+    # Bulbs on a wire, the second frame has the other half of them brighter
+    sheet = Image.new("RGBA", (960, 30))
+    for frame in range(2):
+        pen = Pen((480, 30), {**colors, **ROOFTOP[name]})
+        for post in range(0, 480, 120):
+            for x in range(120):
+                sag = round(14 - 14 * ((x - 60) / 60) ** 2)
+                pen.rect(post + x, 2 + sag, 1, 1, "wire")
+                if x % 20 == 10:
+                    bright = (x // 20 + frame) % 2
+                    pen.rect(post + x, 3 + sag, 1, 2, "wire"); pen.box(post + x - 2, 5 + sag, 5, 6, "amber" if bright else "amber2"); pen.rect(post + x - 1, 6 + sag, 2, 2, "#fff0c2" if bright else "amber")
+        sheet.paste(pen.image, (480 * frame, 0))
+    sheet.save(f"{OUT}/bulbs-{name}.png", optimize=True)
+
+
+def steam():
+    sheet = Image.new("RGBA", (48, 16))
+    for frame in range(4):
+        pen = Pen((12, 16), {})
+        for x, start in ((2, 0), (7, 3)):
+            for y in range(12):
+                fade = 40 + 14 * y
+                pen.rect(x + [0, 1, 1, 0][(y // 2 + frame + start) % 4], y + 2, 1, 1, (255, 255, 255, fade))
+        sheet.paste(pen.image, (12 * frame, 0))
+    sheet.save(f"{OUT}/steam.png", optimize=True)
+
+
+def pages(colors):
+    """A draft with a pencil on it, and a finished page with a picture."""
+    sheet = Image.new("RGBA", (72, 27))
+    for frame in range(2):
+        pen = Pen((36, 27), colors)
+        pen.rect(0, 0, 36, 27, "paper1" if frame else "belly"); pen.rect(8, 3, 19, 24, "pale"); pen.rect(11, 6, 10, 2, "sleep")
+        if frame:
+            pen.rect(11, 10, 13, 8, "paper2"); pen.rect(11, 15, 13, 3, "leaf"); pen.rect(20, 11, 2, 2, "amber")
+        for y in ((20, 23) if frame else (10, 13, 16)):
+            pen.rect(11, y, 13 if y % 2 else 10, 1, "trim")
+        if not frame:
+            for step in range(9):
+                pen.rect(19 + step, 21 - step, 3, 2, "amber")
+            pen.rect(18, 22, 2, 2, "pupil"); pen.rect(28, 11, 3, 3, "paper2")
+        sheet.paste(pen.image, (36 * frame, 0))
+    sheet.save(f"{OUT}/pages.png", optimize=True)
 
 
 def pieces():
@@ -535,6 +674,9 @@ for theme, theme_colors in THEMES.items():
     cat(theme, theme_colors)
     pov(theme, theme_colors)
     keys(theme, theme_colors)
+    rooftop(theme, theme_colors)
+steam()
+pages(THEMES["light"])
 stroll(THEMES["light"])
 pieces()
 opponents(THEMES["light"])
