@@ -5,11 +5,13 @@ import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import { DayNight } from "../_components/DayNight";
 import { remove, save } from "./actions";
+import { CoverPicker } from "./CoverPicker";
 import { Picture } from "./picture";
 import { PublishDialog } from "./PublishDialog";
 import { Rooftop } from "./Rooftop";
 import { Toolbar } from "./Toolbar";
 import { upload } from "./upload";
+import { hasMarkdown } from "@/lib/markdown";
 import { read, wordsOf } from "@/lib/postText";
 
 const EMPTY = '{"type":"doc","content":[{"type":"paragraph"}]}';
@@ -34,7 +36,8 @@ export function Editor({ post }) {
   const heading = useRef(null);
   const pause = useRef(null);
   const backup = `post ${id ?? "new"}`;
-  const words = wordsOf(read(body)).split(" ").filter(Boolean).length;
+  const doc = read(body);
+  const words = wordsOf(doc).split(" ").filter(Boolean).length;
   const changed = title !== saved.title || body !== saved.body;
 
   // The cat falls asleep again 8 seconds after the last key
@@ -50,14 +53,15 @@ export function Editor({ post }) {
     immediatelyRender: false,
     editorProps: {
       attributes: { class: "post", "aria-label": "Text" },
-      handlePaste: (view, e) => take(e.clipboardData.files),
+      handlePaste: (view, e) => take(e.clipboardData.files) || pasteMarkdown(e.clipboardData),
       handleDrop: (view, e, slice, moved) => !moved && take(e.dataTransfer.files, view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos),
     },
-    onUpdate: ({ editor: edited }) => { setBody(JSON.stringify(edited.getJSON())); keepAwake(); },
+    onUpdate: ({ editor: edited }) => { setBody((before) => JSON.stringify({ ...edited.getJSON(), cover: read(before).cover })); keepAwake(); },
     onCreate: ({ editor: created }) => {
       const kept = JSON.parse(localStorage.getItem(backup));
       if (!kept) return;
       setTitle(kept.title);
+      setBody(kept.body);
       created.commands.setContent(read(kept.body));
       setMessage("Brought back what you had not saved.");
     },
@@ -112,14 +116,33 @@ export function Editor({ post }) {
       setBusy(false);
     }
   };
+  const setCover = (cover) => setBody((before) => JSON.stringify({ ...read(before), cover }));
+  const addCover = async (photo) => {
+    setBusy(true);
+    setMessage("Uploading the cover...");
+    try {
+      setCover(await upload(photo));
+      setMessage("");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
   const take = (files, at) => {
     const pictures = [...files].filter((file) => file.type.startsWith("image/"));
     if (pictures.length) addPictures(pictures, at);
     return pictures.length > 0;
   };
 
+  // Text without styles of its own, like from a notes app
+  const pasteMarkdown = (clipboard) => {
+    const text = clipboard.getData("text/plain").replace(/\r/g, "");
+    return !clipboard.getData("text/html") && hasMarkdown(text) && editor.commands.insertContent(read(text).content);
+  };
+
   const askToPublish = () => {
-    if (title.trim()) setPublishing(true);
+    if (title.trim()) { setMessage(""); setPublishing(true); }
     else { setMessage("Give it a title first."); heading.current.focus(); }
   };
   const state = live ? (changed ? "Published, with changes not online yet" : "Published") : changed ? "Not saved yet" : id ? "Draft saved" : "New post";
@@ -145,6 +168,7 @@ export function Editor({ post }) {
         </div>
 
         <textarea ref={heading} rows={1} value={title} onChange={(e) => { setTitle(e.target.value.replace(/\n/g, "")); keepAwake(); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); editor.commands.setTextSelection(0); editor.view.focus(); } }} maxLength={120} placeholder="Title" aria-label="Title" className="title-field" />
+        <CoverPicker cover={doc.cover} onPhoto={addCover} onPick={setCover} />
         <EditorContent editor={editor} className="page" />
 
         <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3 text-[14px] text-soft">
@@ -155,7 +179,7 @@ export function Editor({ post }) {
           <span className="text-ink"><DayNight /></span>
         </div>
       </div>
-      {publishing && <PublishDialog title={title} doc={read(body)} slug={slug} live={live} busy={busy} problem={message} onPublish={() => store(true)} onClose={() => setPublishing(false)} />}
+      {publishing && <PublishDialog title={title} doc={doc} slug={slug} live={live} busy={busy} problem={message} onPublish={() => store(true)} onClose={() => setPublishing(false)} />}
     </>
   );
 }

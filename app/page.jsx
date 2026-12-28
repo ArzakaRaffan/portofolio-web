@@ -67,7 +67,7 @@ export default async function Home() {
 
         {posts.length > 0 && (
           <Section id="blog" title="Blog">
-            <PostList posts={posts.slice(0, 3)} />
+            <PostList posts={posts.slice(0, 3)} swipe />
             {posts.length > 3 && <p className="mt-4"><a href="/blog" className="link">All {posts.length} posts</a></p>}
           </Section>
         )}

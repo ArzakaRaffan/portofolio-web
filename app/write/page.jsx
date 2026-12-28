@@ -1,14 +1,11 @@
-import Image from "next/image";
 import { DayNight } from "../_components/DayNight";
+import { Print } from "../_components/PostList";
 import { Rooftop } from "./Rooftop";
 import { leave } from "./actions";
 import { SignIn } from "./SignIn";
 import { prepare } from "@/lib/posts";
-import { day, firstPicture, opening, read } from "@/lib/postText";
+import { day, read } from "@/lib/postText";
 import { isWriter, missing, ready } from "@/lib/writer";
-
-// How many pictures covers() in scripts/room.py draws
-const COVERS = 6;
 
 const greeting = () => {
   const hour = Number(new Intl.DateTimeFormat("en", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format());
@@ -43,22 +40,14 @@ export default async function Write() {
               {!posts.length && <span className="text-soft">The first one you publish also puts Blog in the menu of the site.</span>}
             </a>
           </li>
-          {posts.map(({ id, slug, title, doc, published }) => {
-            const picture = firstPicture(doc);
-            return (
-              <li key={id}>
-                <div className="print">
-                  {picture ? <Image src={picture.src} alt="" width={picture.width} height={picture.height} sizes="280px" /> : <i style={{ "--cover": id % COVERS }} />}
-                  <a href={`/write/edit?id=${id}`} className="open">{title}</a>
-                  <p className="line-clamp-2 mt-1 text-[14px] leading-snug text-soft">{opening(doc, 90)}</p>
-                  <p className="mt-auto flex items-center pt-3 text-[13px] text-soft">
-                    <span className="mr-auto">{published ? day(published) : <b className="draft">Draft</b>}</span>
-                    {published && <a href={`/blog/${slug}`} className="link relative">Read</a>}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
+          {posts.map(({ id, slug, title, doc, published }) => (
+            <li key={id}>
+              <Print title={title} doc={doc} href={`/write/edit?id=${id}`}>
+                <span className="mr-auto">{published ? day(published) : <b className="draft">Draft</b>}</span>
+                {published && <a href={`/blog/${slug}`} className="link relative">Read</a>}
+              </Print>
+            </li>
+          ))}
         </ul>
       </div>
     </>
