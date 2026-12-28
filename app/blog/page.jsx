@@ -20,7 +20,7 @@ export default async function Blog() {
           <h1 className="text-[clamp(34px,6vw,52px)] font-semibold leading-[1.08] tracking-[-0.035em]">Blog</h1>
           <Sprite name="typewriter" />
         </div>
-        {posts.length ? <PostList posts={posts} /> : <p className="py-6 text-soft">Nothing here yet. The typewriter is warming up.</p>}
+        {posts.length ? <PostList posts={posts} lead /> : <p className="py-6 text-soft">Nothing here yet. The typewriter is warming up.</p>}
       </main>
     </div>
   );
